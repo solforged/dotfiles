@@ -312,6 +312,18 @@ fi
 [[ -r "$HOME/.config/bash/abbreviations.bash" ]] && source "$HOME/.config/bash/abbreviations.bash"
 [[ -r "$HOME/.config/bash/readline.bash" ]] && source "$HOME/.config/bash/readline.bash"
 
+# Sub-millisecond Rust Readline syntax highlighting, ghost autosuggestions,
+# and colored Tab completion (silently skipped when not installed, e.g. on NAS).
+for _glint_lib in \
+  "$HOME/.local/lib/bash/libbash_glint.dylib" \
+  "$HOME/.local/lib/bash/libbash_glint.so"; do
+  if [[ -r $_glint_lib ]]; then
+    enable -f "$_glint_lib" bash_glint 2>/dev/null && bash_glint on
+    break
+  fi
+done
+unset _glint_lib
+
 # Modular overlay Bash snippets (conf.d extensions)
 for _conf_f in "$HOME/.config/bash/conf.d/"*.bash; do
   [[ -r $_conf_f ]] && source "$_conf_f"
