@@ -1,0 +1,9 @@
+# Always-on fnox secrets manager module (installed via Sigstore-verified packslip backend).
+# Bridges 1Password (`op`) and age-encrypted project configs (`fnox.toml`) into mise & Bash.
+
+[tools]
+fnox = "latest"
+
+[dotfiles]
+# Seed global ~/.config/fnox/config.toml without overwriting machine-specific vault edits
+"~/.config/fnox/config.toml/dotfiles" = { source = "config.toml", merge = "missing" }

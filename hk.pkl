@@ -1,0 +1,49 @@
+// Parallel Git hooks & project linters for ~/.config/mise (powered by jdx/hk).
+// Run manually: `hk check --all` / `hk fix --all` (or `mise run lint` / `mise run fix`).
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+local linters = new Mapping {
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+  ["newlines"] = Builtins.newlines
+
+  ["shellcheck"] {
+    glob = List("*.sh", "**/*.sh", "**/*.bashrc", "**/*.bash_profile", "conf.d/git/hooks/*")
+    check = "shellcheck -e SC1090,SC1091 {{files}}"
+  }
+
+  ["shfmt"] {
+    glob = List("*.sh", "**/*.sh", "**/*.bashrc", "**/*.bash_profile", "conf.d/git/hooks/*")
+    check = "shfmt -d -i 2 -ci {{files}}"
+    fix = "shfmt -w -i 2 -ci {{files}}"
+  }
+
+  ["taplo"] = Builtins.taplo
+  ["stylua"] = Builtins.stylua
+  ["actionlint"] = Builtins.actionlint
+  ["gitleaks"] = Builtins.gitleaks
+  ["typos"] = Builtins.typos
+
+  ["json"] {
+    glob = List("**/*.json")
+    exclude = List("conf.d/cursor/keybindings.json")
+    check = "jq empty {{files}}"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+
+  ["check"] {
+    steps = linters
+  }
+
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+}

@@ -1,0 +1,9 @@
+# Global `committed` configuration used by ~/.config/git/hooks/check-commit-msg
+style = "none"
+imperative_subject = true
+subject_length = 72
+line_length = 72
+subject_capitalized = true
+subject_not_punctuated = true
+merge_commit = true
+wip = true

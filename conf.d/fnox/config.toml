@@ -1,0 +1,8 @@
+# Global fnox configuration (~/.config/fnox/config.toml).
+# Defines default secret providers available to project-level `fnox.toml` files.
+# Uses 1Password CLI (`op`) with desktop biometric integration (read-only).
+
+[providers.op]
+type = "1password"
+# Set your preferred default vault here if desired, or specify per-project in fnox.toml:
+# vault = "Personal"

@@ -53,5 +53,11 @@ if command -v atuin >/dev/null 2>&1 && [[ -z "${_DOTFILES_ATUIN_INIT:-}" ]]; the
   fi
 fi
 
+# fnox directory-aware secret loading (no-op outside directories containing fnox.toml)
+if command -v fnox >/dev/null 2>&1 && [[ -z "${_DOTFILES_FNOX_INIT:-}" ]]; then
+  eval "$(fnox activate bash)"
+  _DOTFILES_FNOX_INIT=1
+fi
+
 # Machine-local untracked Bash experiments
 [[ -r "$HOME/.bashrc.local" ]] && source "$HOME/.bashrc.local"

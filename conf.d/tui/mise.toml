@@ -1,6 +1,7 @@
 # Always-on portable CLI & TUI suite (mise-first for consistent versions everywhere).
 
 [tools]
+actionlint = "latest"
 atuin = "latest"
 bat = "latest"
 btop = "latest"
@@ -15,6 +16,9 @@ ripgrep = "latest"
 shellcheck = "latest"
 shfmt = "latest"
 starship = "latest"
+stylua = "latest"
+taplo = "latest"
+typos = "latest"
 yazi = "latest"
 zoxide = "latest"
 

@@ -19,9 +19,11 @@
 
 [commit]
 	gpgsign = true
+	template = ~/.config/git/commit-template.txt
 	verbose = true
 {% else %}
 [commit]
+	template = ~/.config/git/commit-template.txt
 	verbose = true
 {% endif %}
 
@@ -85,6 +87,27 @@
 	st = status -sb
 	lg = log --graph --oneline --decorate -n 25
 	undo = reset --soft HEAD~1
+
+# Native Git 2.54+ config-based global hooks (composes with per-repo .git/hooks/)
+[hook "commit-style"]
+	event = commit-msg
+	command = ~/.config/git/hooks/check-commit-msg
+
+[hook "hk-pre-commit"]
+	event = pre-commit
+	command = ~/.config/git/hooks/run-hk pre-commit
+
+[hook "hk-commit-msg"]
+	event = commit-msg
+	command = ~/.config/git/hooks/run-hk commit-msg
+
+[hook "hk-pre-push"]
+	event = pre-push
+	command = ~/.config/git/hooks/run-hk pre-push
+
+[hook "hk-prepare-commit-msg"]
+	event = prepare-commit-msg
+	command = ~/.config/git/hooks/run-hk prepare-commit-msg
 
 # Machine-local overrides (untracked, optional)
 [include]

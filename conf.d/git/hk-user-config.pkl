@@ -1,0 +1,13 @@
+// Global user-wide hk configuration (~/.config/hk/config.pkl).
+// Merges as defaults into any repository that defines an hk.pkl.
+amends "hk:/Config.pkl"
+
+fail_fast = false
+exclude = List(
+  ".git/**",
+  "node_modules/**",
+  "target/**",
+  "dist/**",
+  "build/**",
+  ".venv/**",
+)

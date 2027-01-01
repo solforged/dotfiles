@@ -14,6 +14,10 @@ default_mode = "symlink"
 # Expose mise's built-in version-accurate skill to coding agents
 builtin = true
 
+[settings.packslip]
+# Register shell completions from packslip-verified tools (hk, fnox, usage, etc.)
+compinit = true
+
 [settings.write_targets]
 # Keep ad-hoc `mise dot add` entries out of config.toml until sorted into a module
 dotfiles = "conf.d/local/mise.toml"
@@ -65,20 +69,32 @@ mise dot status
 """
 
 [tasks.lint]
-description = "Validate TOML configs across all profiles and shellcheck shell scripts"
+description = "Validate mise profiles and run hk linters (or shellcheck fallback)"
 run = """
 set -euo pipefail
-for env_name in omarchy macos macos-lite nas; do
+cd "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}"
+for env_name in omarchy "omarchy,amarna" macos macos-lite nas; do
   echo "==> Checking profile: $env_name"
   mise -E "$env_name" config ls >/dev/null
 done
-if command -v shellcheck >/dev/null 2>&1; then
-  echo "==> Running shellcheck"
-  shellcheck -s sh install.sh
-  shellcheck -s bash -e SC1090,SC1091 conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile
+if command -v hk >/dev/null 2>&1; then
+  echo "==> Running hk check --all"
+  hk check --all
+elif command -v shellcheck >/dev/null 2>&1; then
+  echo "==> hk not installed yet; running shellcheck fallback"
+  shellcheck -s sh install.sh conf.d/git/hooks/run-hk
+  shellcheck -s bash -e SC1090,SC1091 conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg
 else
-  echo "shellcheck not installed yet; skipping shell lint"
+  echo "hk and shellcheck not installed yet; run 'mise install' to install linters"
 fi
+"""
+
+[tasks.fix]
+description = "Auto-fix formatting & lint issues across the dotfiles repo via hk"
+run = """
+set -euo pipefail
+cd "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}"
+hk fix --all
 """
 
 [tasks.sync]
@@ -107,4 +123,7 @@ mise doctor
 echo ""
 echo "Active miserc.local.toml:"
 cat "${XDG_CONFIG_HOME:-$HOME/.config}/mise/miserc.local.toml" 2>/dev/null || echo "(not set — run mise -E <profile> bootstrap --save-env)"
+echo ""
+echo "Packslip pinned signers:"
+mise packslip pins || true
 """

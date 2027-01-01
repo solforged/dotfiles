@@ -3,9 +3,9 @@ gui:
   showRandomTip: false
   border: rounded
 git:
-  pagers:
+  diffRenderers:
     - colorArg: always
-      pager: delta --dark --paging=never
+      command: delta --dark --paging=never
   autoFetch: true
   autoRefresh: true
 os:

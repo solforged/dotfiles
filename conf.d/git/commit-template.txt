@@ -1,0 +1,6 @@
+
+# |<----  Prefer <= 50 chars for title  ---->|       (hard cap 72) -->|
+# Imperative mood: "Add feature" (not "Added" / "Adds" / "Adding")
+#
+# |<----   Wrap body lines at 72 characters; 1-2 paragraphs max   --->|
+# Explain WHY and WHAT changed (not how). Leave line 2 blank.

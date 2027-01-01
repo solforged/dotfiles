@@ -13,10 +13,11 @@ command_line_tools = true
 login_shell = "/opt/homebrew/bin/bash"
 
 [bootstrap.packages]
-# Modern Bash shell & completion/preexec support
+# Modern Bash shell, Git (>= 2.54 for native [hook "..."] config hooks), & completion/preexec
 "brew:bash" = { version = "latest", os = ["macos"] }
 "brew:bash-completion@2" = { version = "latest", os = ["macos"] }
 "brew:bash-preexec" = { version = "latest", os = ["macos"] }
+"brew:git" = { version = "latest", os = ["macos"] }
 
 # Core macOS GUI applications & fonts
 "brew-cask:1password" = { version = "latest", os = ["macos"] }

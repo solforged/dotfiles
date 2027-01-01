@@ -1,8 +1,23 @@
-# Always-on Git & SSH module (1Password SSH agent + commit signing + delta).
+# Always-on Git, SSH, commit style, and global hk hook module.
 # Identity values come from interactive [vars] (`mise bootstrap --prompt-vars`),
 # never hardcoded in the repository.
+
+[env]
+# Make hk always invoke project tools through `mise x`
+HK_MISE = "1"
+
+[tools]
+# Installed via Sigstore-verified packslip backend (`packslip:github.com/jdx/hk`)
+hk = "latest"
+committed = "latest"
+gitleaks = "latest"
 
 [dotfiles]
 "~/.config/git/config" = { source = "config.tmpl", mode = "template" }
 "~/.config/git/ignore" = { source = "ignore", mode = "symlink" }
+"~/.config/git/commit-template.txt" = { source = "commit-template.txt", mode = "symlink" }
+"~/.config/git/committed.toml" = { source = "committed.toml", mode = "symlink" }
+"~/.config/git/hooks/check-commit-msg" = { source = "hooks/check-commit-msg", mode = "copy", permissions = "0755" }
+"~/.config/git/hooks/run-hk" = { source = "hooks/run-hk", mode = "copy", permissions = "0755" }
+"~/.config/hk/config.pkl" = { source = "hk-user-config.pkl", mode = "symlink" }
 "~/.ssh/config" = { source = "ssh-config.tmpl", mode = "template", permissions = "0600" }

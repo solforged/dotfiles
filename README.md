@@ -51,10 +51,11 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 
 | Module | What it owns |
 |---|---|
-| `conf.d/bash/` | Cross-platform Bash, `[env]`, `[shell_alias]`, Starship, Atuin (local-only), Readline `inputrc` |
-| `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, 1Password SSH signing), global ignore, SSH config + OS-specific 1Password agent snippets |
+| `conf.d/bash/` | Cross-platform Bash, `[env]`, `[shell_alias]`, Starship, Atuin (local-only), `fnox` activation, Readline `inputrc` |
+| `conf.d/fnox/` | jdx `fnox` secrets manager (`packslip:`) + global 1Password (`op`) provider scaffold (`~/.config/fnox/config.toml`) |
+| `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, 1Password SSH signing), native Git 2.54+ global commit-style soft-warn hook (`committed` + 50/72 & 1–2 paragraph bias), global `hk` (`packslip:`) hook shim + `~/.config/hk/config.pkl`, `gitleaks`, global ignore, SSH config |
 | `conf.d/neovim/` | LazyVim base (leaves `theme.lua` to Omarchy on Linux; sets Tokyo Night on macOS & NAS) |
-| `conf.d/tui/` | Mise-first CLI/TUI tools (`ripgrep`, `fd`, `bat`, `eza`, `jq`, `gh`, `starship`, `zoxide`, `fzf`, `delta`, `lazygit`, `yazi`, `btop`, `atuin`, `shellcheck`, `shfmt`) and configs |
+| `conf.d/tui/` | Mise-first CLI/TUI tools & linters (`ripgrep`, `fd`, `bat`, `eza`, `jq`, `gh`, `starship`, `zoxide`, `fzf`, `delta`, `lazygit`, `yazi`, `btop`, `atuin`, `shellcheck`, `shfmt`, `taplo`, `stylua`, `actionlint`, `typos`) and configs |
 
 ### Toggleable modules (composed via `[env_sets]` in `miserc.toml`)
 
@@ -112,13 +113,21 @@ mise -E cursor bootstrap unapply
 | `mise run check` | List active configs, check dotfile drift, and run `mise bootstrap --dry-run` |
 | `mise run plan` | Show Terraform-style resource plan (`mise bootstrap plan`) |
 | `mise run status` | Show status of all bootstrap parts and dotfiles |
-| `mise run lint` | Parse-check all profiles (`omarchy`, `macos`, `macos-lite`, `nas`) + `shellcheck` |
+| `mise run lint` | Validate all profiles (`omarchy`, `macos`, `macos-lite`, `nas`) and run `hk check --all` |
+| `mise run fix` | Auto-fix formatting & lint issues across this repo via `hk fix --all` |
 | `mise run sync` | Pull latest commits and converge (`mise bootstrap --update`) |
 | `mise run update` | OS-safe update (`omarchy`: skips pacman to respect Omarchy's guard; `macos`/`nas`: updates tools & packages) |
 | `mise vars prompt && mise dot apply` | Set or update per-machine Git name, email, and 1Password SSH signing key |
 | `mise skills sync` | Sync `mise`'s built-in skill and any declared `[skills]` into coding agent directories |
 
 ---
+
+## Global Git Commit Rules & `hk`
+
+- **Native Git 2.54+ config hooks** (`[hook "..."]` in `conf.d/git/config.tmpl`, paired with `brew:git` on macOS) run globally across every repository without overriding per-repo `.git/hooks/`:
+  - `commit-style` (`~/.config/git/hooks/check-commit-msg`) soft-warns on non-imperative titles, titles over 50/72 chars, trailing periods, missing blank lines, body lines over 72 chars, or bodies exceeding 2 paragraphs. Set `GIT_COMMIT_STYLE_STRICT=1` to hard-reject, or `GIT_COMMIT_STYLE_SKIP=1` to skip.
+  - `hk-*` (`~/.config/git/hooks/run-hk`) runs `mise x -- hk run <hook>` in any repo with an `hk.pkl` (including `~/.config/mise/hk.pkl`) and no-ops silently everywhere else.
+- **`packslip` provenance**: `hk`, `fnox`, and `usage` install through `mise`'s built-in `packslip:` backend with Sigstore verification, pinned signers (`mise packslip pins`), and shell completions (`packslip.compinit = true`).
 
 ## Omarchy Linux Notes
 

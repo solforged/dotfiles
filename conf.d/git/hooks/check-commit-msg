@@ -1,0 +1,228 @@
+#!/usr/bin/env bash
+# Global Git commit-msg style advisor (soft-warn by default).
+#
+# Biases towards classic 50/72 commit hygiene:
+#   - Imperative, capitalized title with no trailing period (aim <= 50 chars, cap 72)
+#   - Blank line separating title and body
+#   - Body wrapped at 72 chars (ignoring URLs, code/indented lines, and trailers)
+#   - 1-2 concise body paragraphs at most
+#
+# Environment toggles:
+#   GIT_COMMIT_STYLE_SKIP=1    Skip checks completely
+#   GIT_COMMIT_STYLE_STRICT=1  Exit non-zero (block commit) instead of soft-warning
+
+set -euo pipefail
+
+if [[ "${GIT_COMMIT_STYLE_SKIP:-0}" == "1" ]]; then
+  exit 0
+fi
+
+msg_file="${1:-}"
+if [[ -z "$msg_file" || ! -r "$msg_file" ]]; then
+  exit 0
+fi
+
+# Strip Git scissors block (verbose diff) and comment lines
+raw_lines=()
+while IFS= read -r line || [[ -n "$line" ]]; do
+  if [[ "$line" =~ ^#\ -+\ \>8\ -+$ ]]; then
+    break
+  fi
+  if [[ "$line" == \#* ]]; then
+    continue
+  fi
+  raw_lines+=("$line")
+done <"$msg_file"
+
+# Trim leading and trailing blank lines
+start=0
+end=$((${#raw_lines[@]} - 1))
+while ((start <= end)) && [[ -z "${raw_lines[start]//[[:space:]]/}" ]]; do
+  start=$((start + 1))
+done
+while ((end >= start)) && [[ -z "${raw_lines[end]//[[:space:]]/}" ]]; do
+  end=$((end - 1))
+done
+
+# Empty commit messages are handled by Git itself
+if ((start > end)); then
+  exit 0
+fi
+
+lines=("${raw_lines[@]:start:end-start+1}")
+subject="${lines[0]}"
+
+# Auto-skip Git-generated merge, revert, and autosquash commits
+if [[ "$subject" =~ ^(Merge\ |Revert\ |fixup!\ |squash!\ |amend!\ ) ]]; then
+  exit 0
+fi
+
+warnings=()
+add_warn() {
+  warnings+=("$1")
+}
+
+# 1. Title length (50 soft target, 72 ceiling)
+subject_len=${#subject}
+if ((subject_len > 72)); then
+  add_warn "Title is ${subject_len} chars (exceeds 72-char ceiling; aim for <= 50)"
+elif ((subject_len > 50)); then
+  add_warn "Title is ${subject_len} chars (aim for <= 50 chars)"
+fi
+
+# 2. Trailing period
+if [[ "$subject" == *. ]]; then
+  add_warn "Drop the trailing period from the commit title"
+fi
+
+# 3. Capitalization (skip backtick-quoted identifiers and conventional prefixes like `feat:`)
+conv_re='^[a-z]+(\([^)]+\))?!?: '
+if [[ "$subject" != \`* && ! "$subject" =~ $conv_re && "$subject" =~ ^[a-z] ]]; then
+  add_warn "Capitalize the first word of the commit title"
+fi
+
+# 4. Imperative mood (prefer `committed` when installed; built-in heuristic fallback)
+committed_bin=""
+if command -v committed >/dev/null 2>&1; then
+  committed_bin="$(command -v committed)"
+elif [[ -x "$HOME/.local/share/mise/shims/committed" ]]; then
+  committed_bin="$HOME/.local/share/mise/shims/committed"
+fi
+
+if [[ -n "$committed_bin" ]]; then
+  committed_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/git/committed.toml"
+  if [[ -r "$committed_cfg" ]]; then
+    committed_out="$("$committed_bin" --config "$committed_cfg" --commit-file "$msg_file" 2>&1 || true)"
+  else
+    committed_out="$("$committed_bin" --commit-file "$msg_file" 2>&1 || true)"
+  fi
+  if grep -qi "imperative" <<<"$committed_out"; then
+    add_warn "Use imperative mood in title (e.g. \"Add ...\" instead of past/present tense)"
+  fi
+else
+  first_word="${subject%%[[:space:]]*}"
+  first_word_lc="${first_word,,}"
+  case "$first_word_lc" in
+    added | adds | adding | fixed | fixes | fixing | updated | updates | updating | changed | changes | changing | \
+      removed | removes | removing | deleted | deletes | deleting | created | creates | creating | \
+      refactored | refactors | refactoring | improved | improves | improving | moved | moves | moving | \
+      renamed | renames | renaming | implemented | implements | implementing | cleaned | cleans | cleaning | \
+      bumped | bumps | bumping | reverted | reverts | reverting | merged | merges | merging)
+      add_warn "Title starts with \"${first_word}\" — prefer imperative mood (\"Add\", \"Fix\", \"Update\")"
+      ;;
+  esac
+fi
+
+# 5. Blank line between title and body + body wrap & paragraph count
+if ((${#lines[@]} > 1)); then
+  if [[ -n "${lines[1]//[[:space:]]/}" ]]; then
+    add_warn "Leave a blank line between the title and body"
+    body_start=1
+  else
+    body_start=2
+  fi
+
+  # Extract body lines and strip trailing Git trailer block (e.g. Signed-off-by:, Co-authored-by:)
+  body_end=$((${#lines[@]} - 1))
+  trailer_idx=$body_end
+  saw_trailer=0
+  while ((trailer_idx >= body_start)); do
+    cur="${lines[trailer_idx]}"
+    if [[ "$cur" =~ ^[A-Za-z][A-Za-z0-9-]*:[[:space:]] ]]; then
+      saw_trailer=1
+      trailer_idx=$((trailer_idx - 1))
+    elif [[ -z "${cur//[[:space:]]/}" && "$saw_trailer" == "1" ]]; then
+      body_end=$((trailer_idx - 1))
+      break
+    else
+      break
+    fi
+  done
+  if ((saw_trailer == 1 && trailer_idx < body_start)); then
+    body_end=$((body_start - 1))
+  fi
+
+  paragraphs=0
+  in_para=0
+  in_fence=0
+  long_lines=0
+  max_body_len=0
+
+  for ((i = body_start; i <= body_end; i++)); do
+    line="${lines[i]}"
+
+    case "$line" in
+      '```'*)
+        if ((in_fence == 0)); then
+          in_fence=1
+          if ((in_para == 0)); then
+            paragraphs=$((paragraphs + 1))
+            in_para=1
+          fi
+        else
+          in_fence=0
+        fi
+        continue
+        ;;
+    esac
+
+    if [[ -z "${line//[[:space:]]/}" ]]; then
+      if ((in_fence == 0)); then
+        in_para=0
+      fi
+      continue
+    fi
+
+    if ((in_para == 0)); then
+      paragraphs=$((paragraphs + 1))
+      in_para=1
+    fi
+
+    # Skip line-length check for code fences, indented blocks, and URLs
+    if ((in_fence == 1)) || [[ "$line" =~ ^[[:space:]]{2,} ]] || [[ "$line" == *"http://"* || "$line" == *"https://"* ]]; then
+      continue
+    fi
+
+    llen=${#line}
+    if ((llen > 72)); then
+      long_lines=$((long_lines + 1))
+      if ((llen > max_body_len)); then
+        max_body_len=$llen
+      fi
+    fi
+  done
+
+  if ((paragraphs > 2)); then
+    add_warn "Body has ${paragraphs} paragraphs (bias towards 1-2 concise paragraphs)"
+  fi
+
+  if ((long_lines > 0)); then
+    add_warn "${long_lines} body line(s) exceed 72 chars (max ${max_body_len})"
+  fi
+fi
+
+# Print findings cleanly to stderr
+if ((${#warnings[@]} > 0)); then
+  if [[ -t 2 ]]; then
+    c_warn=$'\033[33m'
+    c_dim=$'\033[2m'
+    c_reset=$'\033[0m'
+  else
+    c_warn=""
+    c_dim=""
+    c_reset=""
+  fi
+
+  printf '%scommit-style:%s\n' "$c_warn" "$c_reset" >&2
+  for w in "${warnings[@]}"; do
+    printf '  - %s\n' "$w" >&2
+  done
+
+  if [[ "${GIT_COMMIT_STYLE_STRICT:-0}" == "1" ]]; then
+    printf '%s  (strict mode enabled; bypass with --no-verify or GIT_COMMIT_STYLE_SKIP=1)%s\n' "$c_dim" "$c_reset" >&2
+    exit 1
+  fi
+  printf '%s  (soft-warn only; commit allowed — set GIT_COMMIT_STYLE_STRICT=1 to enforce)%s\n' "$c_dim" "$c_reset" >&2
+fi
+
+exit 0
