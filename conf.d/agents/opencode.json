@@ -5,6 +5,11 @@
       "type": "local",
       "command": ["mise", "mcp"],
       "enabled": true
+    },
+    "fnox": {
+      "type": "local",
+      "command": ["fnox", "mcp"],
+      "enabled": true
     }
   }
 }

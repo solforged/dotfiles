@@ -3,6 +3,10 @@
     "mise": {
       "command": "mise",
       "args": ["mcp"]
+    },
+    "fnox": {
+      "command": "fnox",
+      "args": ["mcp"]
     }
   }
 }

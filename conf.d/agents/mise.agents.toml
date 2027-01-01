@@ -1,4 +1,4 @@
-# Toggleable AI coding agents, instructions, custom skills, and starter MCPs.
+# Toggleable AI coding agents, instructions, custom skills, hooks, and MCPs.
 #
 # Omarchy coexistence:
 # - Omarchy's canonical instructions file is ~/.agents/AGENTS.md, symlinked into every harness.
@@ -6,9 +6,14 @@
 # - On macOS, the per-harness symlinks are replicated via `variants = [{ os = "macos" }]`.
 # - Custom skills use `mode = "symlink-each"` so Omarchy's built-in `omarchy*` skills
 #   and `superwhisper` stay untouched alongside your personal skills.
-# - Agent configs use `merge = true` so local auth tokens and Omarchy themes are never clobbered.
+# - Agent configs and hooks use `merge = true` so local auth tokens, Omarchy themes,
+#   and existing hooks (such as Omarchy's `herdr` hook) are never clobbered.
 # - Mise's built-in `mise` skill is enabled in config.toml (`[settings.skills] builtin = true`);
 #   run `mise skills sync` whenever you add tools or external [skills] entries.
+
+[env]
+VALE_STYLES_PATH = "{{ env.HOME }}/.local/share/vale/styles"
+AGY_CLI_AUTO_COMPACT_OVERRIDE = "500K"
 
 [tools]
 claude = "latest"
@@ -16,6 +21,7 @@ codex = "latest"
 gemini = "latest"
 opencode = "latest"
 pi = "latest"
+vale = "latest"
 
 # Declare external GitHub agent skills here (or run `mise skills add <url>`):
 # [skills]
@@ -38,8 +44,18 @@ pi = "latest"
 "~/.codex/skills" = { source = "skills", mode = "symlink-each" }
 "~/.gemini/config/skills" = { source = "skills", mode = "symlink-each" }
 
-# Non-destructive partial merges for agent preferences & starter MCP scaffold
+# Vale LLMTics prose style bundle and cross-harness hook/statusline scripts
+"~/.local/share/vale/styles/LLMTics" = { source = "vale/LLMTics", mode = "symlink" }
+"~/.local/bin/agent-vale-post-edit" = { source = "hooks/vale-post-edit.mjs", mode = "copy", permissions = "0755" }
+"~/.local/bin/agent-diff-budget-stop" = { source = "hooks/diff-budget-stop.mjs", mode = "copy", permissions = "0755" }
+"~/.local/bin/agent-statusline" = { source = "hooks/statusline.mjs", mode = "copy", permissions = "0755" }
+
+# Non-destructive partial merges for agent preferences, hooks, and MCP servers
 "~/.claude/settings.json/dotfiles" = { source = "claude-settings.json", merge = true }
+"~/.claude.json/dotfiles" = { source = "claude-mcp.json", merge = true }
 "~/.codex/config.toml/dotfiles" = { source = "codex-config.toml", merge = true }
 "~/.gemini/settings.json/dotfiles" = { source = "gemini-settings.json", merge = true }
+"~/.gemini/antigravity-cli/settings.json/dotfiles" = { source = "agy-settings.json", merge = true }
+"~/.gemini/config/hooks.json/dotfiles" = { source = "agy-hooks.json", merge = true }
+"~/.gemini/config/mcp_config.json/dotfiles" = { source = "agy-mcp.json", merge = true }
 "~/.config/opencode/opencode.json/dotfiles" = { source = "opencode.json", merge = true }

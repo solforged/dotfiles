@@ -1,0 +1,14 @@
+# Paragraphs that close on two short balanced sentences ("The fence says
+# who looks after it. The gate says who may use it.") and verbless
+# taglines ("One idea, stated once."). Staccato needs three sentences and
+# NegativeParallelism needs "not", so both miss these. The second sentence
+# must open with a pronoun, article, or quantifier, which leaves pairs of
+# instructions alone. Some hits are ordinary short pairs.
+extends: existence
+message: "Clipped punchline: '%s'. Join it into one full sentence that says how the parts relate."
+level: warning
+scope: paragraph
+nonword: true
+tokens:
+  - '(?:^|[.!?] )[A-Z][\w’''-]*(?: [\w’''-]+){1,9}\. (?:It|Its|They|Their|The|That|This|What|Each|Neither|None|Nothing|Both|One|Two|Three)(?: [\w’''-]+){1,9}\.$'
+  - '(?:^|[.!?] )(?!(?:In|On|At|After|Before|By|When|As|If|For|Since|While|Once|Then|Until|From|During|Under|With|Without|To) )(?![^.]* (?:is|are|was|were|be|has|have|had) )[A-Z][\w’''-]*(?: [\w’''-]+){0,3}, (?:\w+ )?\w+ed(?: \w+)?\.'

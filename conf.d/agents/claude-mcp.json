@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "mise": {
+      "type": "stdio",
+      "command": "mise",
+      "args": ["mcp"]
+    },
+    "fnox": {
+      "type": "stdio",
+      "command": "fnox",
+      "args": ["mcp"]
+    }
+  }
+}
