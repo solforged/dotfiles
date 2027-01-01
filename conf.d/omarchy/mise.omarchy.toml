@@ -8,9 +8,10 @@
 #     omarchy install terminal ghostty
 
 [bootstrap.packages]
-# Add extra Arch / AUR packages beyond stock Omarchy here (or via `mise bootstrap packages use`):
-# "pacman:tree" = { version = "latest", os = ["linux"] }
-# "aur:bash-preexec" = { version = "latest", os = ["linux"] }
+# Extra Arch / AUR packages beyond stock Omarchy
+"pacman:bitwarden" = { version = "latest", os = ["linux"] }
+"pacman:bitwarden-cli" = { version = "latest", os = ["linux"] }
+"pacman:rbw" = { version = "latest", os = ["linux"] }
 
 [dotfiles]
 # Hyprland user overrides (loaded after require("default.hypr.omarchy") in hyprland.lua)

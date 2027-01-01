@@ -35,7 +35,7 @@ description = "Samba password for ha_backup (Home Assistant backups)"
 [bootstrap.secrets.nas_ssh_authorized_keys]
 env = "NAS_SSH_AUTHORIZED_KEYS"
 fnox = "NAS_SSH_AUTHORIZED_KEYS"
-description = "Authorized SSH public keys for sol (1Password Fleet SSH + YubiKey break-glass)"
+description = "Authorized SSH public keys for sol (Bitwarden Fleet SSH + YubiKey break-glass)"
 
 # ------------------------------------------------------------------------------
 # System accounts & groups

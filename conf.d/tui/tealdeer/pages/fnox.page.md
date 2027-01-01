@@ -1,6 +1,6 @@
 # fnox
 
-> Secrets manager with age and 1Password (`op`) providers.
+> Secrets manager with age and Bitwarden/Vaultwarden (`rbw`) providers.
 > More information: <https://fnox.jdx.dev>.
 
 - Encrypt and store a secret using the configured provider:

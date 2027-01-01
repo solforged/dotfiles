@@ -1,0 +1,3 @@
+# Bitwarden SSH agent snippet for Omarchy Linux workstations (copy mode required for 0600 permissions).
+[dotfiles]
+"~/.ssh/config.d/10-bitwarden.conf" = { source = "ssh-bitwarden.conf", mode = "copy", permissions = "0600" }

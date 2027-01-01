@@ -35,7 +35,7 @@ prompt = "Email address for Git commits"
 default = "you@example.com"
 
 [vars.git_signing_key]
-prompt = "1Password public SSH signing key (leave blank to disable commit signing)"
+prompt = "Bitwarden public SSH signing key (leave blank to disable commit signing)"
 default = ""
 
 # ------------------------------------------------------------------------------

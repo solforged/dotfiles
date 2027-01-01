@@ -19,12 +19,18 @@ login_shell = "/opt/homebrew/bin/bash"
 "brew:bash-preexec" = { version = "latest", os = ["macos"] }
 "brew:git" = { version = "latest", os = ["macos"] }
 
-# Core macOS GUI applications & fonts
-"brew-cask:1password" = { version = "latest", os = ["macos"] }
-"brew-cask:1password-cli" = { version = "latest", os = ["macos"] }
+# Core macOS GUI applications, Bitwarden/Vaultwarden CLI tooling, & fonts
+"brew:bitwarden-cli" = { version = "latest", os = ["macos"] }
+"brew:pinentry-mac" = { version = "latest", os = ["macos"] }
+"brew:rbw" = { version = "latest", os = ["macos"] }
+"brew-cask:bitwarden" = { version = "latest", os = ["macos"] }
 "brew-cask:brave-browser" = { version = "latest", os = ["macos"] }
 "brew-cask:tinycast" = { version = "latest", os = ["macos"] }
 "brew-cask:font-jetbrains-mono-nerd-font" = { version = "latest", os = ["macos"] }
+
+[dotfiles]
+# Export Bitwarden's SSH agent socket into launchd so GUI apps (Cursor, etc.) can sign Git commits
+"~/Library/LaunchAgents/com.dotfiles.bitwarden-ssh-agent-env.plist" = { source = "bitwarden-ssh-agent-env.plist", mode = "copy", permissions = "0644" }
 
 # ------------------------------------------------------------------------------
 # Declarative macOS system preferences (Developer essentials)

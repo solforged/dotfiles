@@ -4,28 +4,26 @@
 [user]
 	name = {{ vars.git_name }}
 	email = {{ vars.git_email }}
-{% if vars.git_signing_key != "" %}
+{%- if vars.git_signing_key != "" %}
+{%- set signing_type = vars.git_signing_key | split(pat=" ") | first %}
+{%- if signing_type in ["ssh-ed25519", "ssh-rsa", "sk-ssh-ed25519@openssh.com", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "sk-ecdsa-sha2-nistp256@openssh.com"] %}
+	signingkey = key::{{ vars.git_signing_key }}
+{%- else %}
 	signingkey = {{ vars.git_signing_key }}
+{%- endif %}
 
 [gpg]
 	format = ssh
-
-[gpg "ssh"]
-{% if os() == "macos" %}
-	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
-{% else %}
-	program = /opt/1Password/op-ssh-sign
-{% endif %}
 
 [commit]
 	gpgsign = true
 	template = ~/.config/git/commit-template.txt
 	verbose = true
-{% else %}
+{%- else %}
 [commit]
 	template = ~/.config/git/commit-template.txt
 	verbose = true
-{% endif %}
+{%- endif %}
 
 [init]
 	defaultBranch = main
