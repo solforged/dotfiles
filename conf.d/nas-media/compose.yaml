@@ -29,7 +29,7 @@ services:
       start_period: 30s
 
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:2
+    image: ghcr.io/advplyr/audiobookshelf:2.39.0
     container_name: nas-audiobookshelf
     restart: unless-stopped
     user: "2000:2000"
@@ -70,7 +70,7 @@ services:
       start_period: 30s
 
   navidrome:
-    image: deluan/navidrome:0
+    image: deluan/navidrome:latest
     container_name: nas-navidrome
     restart: unless-stopped
     user: "2000:2000"
