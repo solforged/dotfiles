@@ -117,6 +117,8 @@ services:
       TZ: America/Los_Angeles
       PUID: "1000"
       PGID: "1000"
+      # Clear the image's default STHOMEDIR so --config and --data are accepted.
+      STHOMEDIR: ""
     volumes:
       - /tank/apps/state/syncthing:/tank/apps/state/syncthing
       - /tank/data:/tank/data
