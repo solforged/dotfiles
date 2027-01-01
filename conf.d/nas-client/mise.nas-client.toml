@@ -15,11 +15,19 @@ install_mise = true
 
 [tasks."nas:plan"]
 description = "Preview bootstrap changes on nineveh over SSH without applying"
-run = "mise bootstrap remote nineveh --dry-run"
+run = """
+set -euo pipefail
+repo="$(git -C "${MISE_CONFIG_DIR:-$HOME/.config/mise}" remote get-url origin | sed -E 's#^git@github\\.com:#https://github.com/#')"
+mise bootstrap remote nineveh --adopt "$repo" --update --dry-run --ask-sudo-password
+"""
 
 [tasks."nas:deploy"]
 description = "Push and converge this mise configuration onto nineveh over SSH"
-run = "mise bootstrap remote nineveh"
+run = """
+set -euo pipefail
+repo="$(git -C "${MISE_CONFIG_DIR:-$HOME/.config/mise}" remote get-url origin | sed -E 's#^git@github\\.com:#https://github.com/#')"
+mise bootstrap remote nineveh --adopt "$repo" --update --ask-sudo-password
+"""
 
 [tasks."nas:status"]
 description = "Check remote bootstrap status for nineveh"
