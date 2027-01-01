@@ -2,23 +2,27 @@
 # Loaded before config.toml and conf.d/ so machines can compose profiles cleanly.
 #
 # Usage on a new machine (saved into gitignored miserc.local.toml via --save-env):
-#   Omarchy workstation (e.g. amarna):  mise -E omarchy,amarna bootstrap --save-env --prompt-vars
-#   macOS full workstation (MBP/Studio): mise -E macos bootstrap --save-env --prompt-vars
+#   Omarchy workstation (e.g. amarna):   mise -E omarchy,amarna,nas-client,nas-client-linux bootstrap --save-env --prompt-vars
+#   macOS full workstation (MBP/Studio): mise -E macos,nas-client bootstrap --save-env --prompt-vars
 #   macOS lighter box (older MBP):       mise -E macos-lite bootstrap --save-env --prompt-vars
-#   Headless Linux / NAS / homelab:      mise -E nas bootstrap --save-env --prompt-vars
+#   Generic headless Linux server:       mise -E nas bootstrap --save-env --prompt-vars
+#   NAS server (nineveh):                mise -E nineveh bootstrap --save-env --prompt-vars
 #
 # To toggle a single module on or off for one machine, edit ~/.config/mise/miserc.local.toml:
-#   env = ["macos", "dev", "ghostty", "agents"]  # e.g. drop cursor on an older laptop
+#   env = ["macos", "dev", "ghostty", "agents", "nas-client"]
 
 env_conf_d = true
 auto_env = false
 
 [env_sets]
-# Always-on modules (bash, git, neovim, tui) load unconditionally on every machine.
+# Always-on modules (bash, fnox, git, neovim, tui) load unconditionally on every machine.
 # These sets add OS layers and toggleable modules:
 
-# Headless Linux / NAS / homelab server
+# Generic headless Linux shell/editor profile
 nas = ["nas"]
+
+# Full Ubuntu NAS server profile (nineveh: host infra + Docker Compose stacks)
+nineveh = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nineveh"]
 
 # Omarchy Arch Linux desktop workstation (amarna & future Omarchy boxes)
 omarchy = ["omarchy", "dev", "ghostty", "cursor", "cursor-linux", "agents"]

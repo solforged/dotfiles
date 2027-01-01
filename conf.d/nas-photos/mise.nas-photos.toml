@@ -1,0 +1,99 @@
+# Immich photo library stack for nineveh (official Compose + nightly pg_dumpall).
+# Update IMMICH_VERSION intentionally after reading Immich release notes;
+# match the exact NixOS Immich version during initial cutover before upgrading.
+
+[bootstrap.secrets.immich_db_password]
+env = "IMMICH_DB_PASSWORD"
+fnox = "IMMICH_DB_PASSWORD"
+description = "PostgreSQL password for Immich's Compose database"
+
+[bootstrap.directories."/opt/nas/photos"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/photos/compose.yaml"]
+source = "compose.yaml"
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/photos/.env"]
+content = """
+# Pin Immich to a specific minor/patch release (verify current NixOS version before cutover)
+IMMICH_VERSION=v2.5
+IMMICH_UPLOAD_LOCATION=/tank/photos
+IMMICH_DB_PASSWORD={{ secret(name="immich_db_password") }}
+"""
+template = true
+owner = "root"
+group = "root"
+mode = "0600"
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-postgres-backup.sh"]
+source = "nas-postgres-backup.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-postgres-backup.service"]
+content = """
+[Unit]
+Description=Nightly zstd-compressed logical backup of Immich PostgreSQL
+After=docker.service zfs-mount.service
+Requires=docker.service
+RequiresMountsFor=/tank/backups/postgres
+OnFailure=nas-alert@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nas/nas-postgres-backup.sh
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-postgres-backup.timer"]
+content = """
+[Unit]
+Description=Run Immich PostgreSQL backup nightly at 03:30
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/nas/tailscale-services.d/20-nas-photos.tsv"]
+content = """
+# service\thttps_port\tbackend_target
+photos\t443\thttp://127.0.0.1:2283
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["tailscale-services-sync.service"]
+os = ["linux"]
+
+[bootstrap.services."nas-postgres-backup.timer"]
+state = "running"
+enabled = true
+
+[bootstrap.compose.nas-photos]
+project_dir = "/opt/nas/photos"
+files = ["compose.yaml"]
+env_files = [".env"]
+project_name = "nas-photos"
+sudo = true
+depends_on = ["package:apt:docker.io", "service:docker"]

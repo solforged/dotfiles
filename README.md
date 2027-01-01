@@ -26,17 +26,20 @@ Optional overrides:
 ### Option B — Pure `mise` (if `mise` is already installed)
 
 ```sh
-# Omarchy workstation (e.g. amarna)
-mise -E omarchy,amarna bootstrap --adopt YOUR_GITHUB_USER/dotfiles --save-env --prompt-vars
+# Omarchy workstation (e.g. amarna, with NAS CIFS automounts)
+mise -E omarchy,amarna,nas-client,nas-client-linux bootstrap --adopt YOUR_GITHUB_USER/dotfiles --save-env --prompt-vars
 
-# macOS full workstation (MacBook Pro / Mac Studio)
-mise -E macos bootstrap --adopt YOUR_GITHUB_USER/dotfiles --save-env --prompt-vars
+# macOS full workstation (MacBook Pro / Mac Studio, with NAS helpers)
+mise -E macos,nas-client bootstrap --adopt YOUR_GITHUB_USER/dotfiles --save-env --prompt-vars
 
 # macOS lighter machine (older MacBook Pro)
 mise -E macos-lite bootstrap --adopt YOUR_GITHUB_USER/dotfiles --save-env --prompt-vars
 
-# Headless Linux / NAS
+# Generic headless Linux host
 mise -E nas bootstrap --adopt YOUR_GITHUB_USER/dotfiles --save-env --prompt-vars
+
+# Ubuntu NAS server (nineveh — full host infra + Docker Compose stacks)
+mise -E nineveh bootstrap --adopt YOUR_GITHUB_USER/dotfiles --save-env --prompt-vars
 ```
 
 `--save-env` records the machine's chosen profile into untracked `~/.config/mise/miserc.local.toml`, and `--prompt-vars` saves your Git identity (`git_name`, `git_email`, `git_signing_key`) locally under `$MISE_STATE_DIR/vars.toml`—never committed to git.
@@ -67,7 +70,12 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 | `conf.d/agents/` | `agents` | Agent CLIs (`claude`, `codex`, `gemini`, `opencode`, `pi`), canonical `~/.agents/AGENTS.md` (+ macOS harness links), individual custom skills (`symlink-each`), and safe partial merges + `mise mcp` |
 | `conf.d/omarchy/` | `omarchy` | Hyprland user overrides (excluding `monitors.lua`), `shell.json` partial merge, `uwsm/env.d/`, extra Arch/AUR packages |
 | `conf.d/macos/` | `macos` | Xcode CLT, Homebrew Bash + completions + `bash-preexec`, GUI casks (1Password, Brave, Tinycast, JetBrainsMono Nerd Font), declarative `[bootstrap.settings.macos]` |
-| `conf.d/hosts/` | `<hostname>` | Optional per-host overrides (e.g. `mise.amarna.toml`) |
+| `conf.d/nas-base/` | `nas-base` | Ubuntu NAS host infra: OpenZFS/Sanoid, Samba (`data`/`media`/`ha-backups` + `fnox` password sync), hardened SSH, strict tailnet-only `nftables` firewall, `tailscale-services-sync` (`svc:*`), standalone `ntfy`, hardware/unit/reboot/Compose alerts, `unattended-upgrades` |
+| `conf.d/nas-media/` | `nas-media` | Docker Compose media stack: Jellyfin (VA-API), Audiobookshelf, Kavita, Navidrome, and Syncthing (`network_mode: host`) |
+| `conf.d/nas-photos/` | `nas-photos` | Docker Compose Immich stack (pinned minor release, `vectorchord` Postgres + Valkey, VA-API) + nightly `zstd` `pg_dumpall` timer |
+| `conf.d/nas-downloads/` | `nas-downloads` | Docker Compose downloads & `*arr` stack: `ts-qbit` Tailscale+Mullvad sidecar with kernel `iptables` UID 2000 kill-switch, qBittorrent, Prowlarr, Sonarr, Radarr, Bazarr, Lidarr, Seerr, and daily Recyclarr TRaSH sync |
+| `conf.d/nas-client/` | `nas-client` + `nas-client-linux` | Workstation NAS integration: `[bootstrap.remote.hosts.nineveh]`, macOS/Linux `nas:*` tasks, and Linux systemd CIFS automounts (`/mnt/nineveh/{data,media}`) |
+| `conf.d/hosts/` | `<hostname>` | Optional per-host overrides (e.g. `mise.amarna.toml`, `mise.nineveh.toml`) |
 
 ---
 
@@ -78,6 +86,7 @@ Presets are defined in `miserc.toml`:
 ```toml
 [env_sets]
 nas        = ["nas"]
+nineveh    = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nineveh"]
 omarchy    = ["omarchy", "dev", "ghostty", "cursor", "cursor-linux", "agents"]
 macos      = ["macos", "dev", "ghostty", "cursor", "cursor-macos", "agents"]
 macos-lite = ["macos", "dev", "ghostty"]
@@ -119,6 +128,9 @@ mise -E cursor bootstrap unapply
 | `mise run update` | OS-safe update (`omarchy`: skips pacman to respect Omarchy's guard; `macos`/`nas`: updates tools & packages) |
 | `mise vars prompt && mise dot apply` | Set or update per-machine Git name, email, and 1Password SSH signing key |
 | `mise skills sync` | Sync `mise`'s built-in skill and any declared `[skills]` into coding agent directories |
+| `mise run nas:plan` / `nas:deploy` | Dry-run or push/converge `nineveh` over SSH via `mise bootstrap remote` (requires `nas-client`) |
+| `mise run nas:mount` | Trigger Linux CIFS automounts or open `nineveh` SMB shares in macOS Finder (requires `nas-client`) |
+| `mise run nas:health` / `nas:update-images` | On `nineveh`: inspect ZFS/ECC/Tailscale/Compose health or intentionally pull updated container images |
 
 ---
 

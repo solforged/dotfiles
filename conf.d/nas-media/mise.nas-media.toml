@@ -1,0 +1,56 @@
+# Media & personal apps module for nineveh:
+#   - Jellyfin (Radeon 890M VA-API + 16 GiB RAM tmpfs transcode scratch)
+#   - Audiobookshelf, Kavita, Navidrome, Syncthing
+# All web UIs bind strictly to 127.0.0.1 and expose via Tailscale Services (svc:*).
+
+[bootstrap.secrets.kavita_token_key]
+env = "KAVITA_TOKEN_KEY"
+fnox = "KAVITA_TOKEN_KEY"
+description = "64-byte base64 JWT signing key for Kavita"
+
+[bootstrap.directories."/opt/nas/media"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/media/compose.yaml"]
+source = "compose.yaml"
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/media/.env"]
+content = """
+TAILNET_DOMAIN={{ secret(name="tailnet_domain") }}
+KAVITA_TOKEN_KEY={{ secret(name="kavita_token_key") }}
+"""
+template = true
+owner = "root"
+group = "root"
+mode = "0600"
+os = ["linux"]
+
+[bootstrap.files."/etc/nas/tailscale-services.d/10-nas-media.tsv"]
+content = """
+# service\thttps_port\tbackend_target
+jellyfin\t443\thttp://127.0.0.1:8096
+audiobooks\t443\thttp://127.0.0.1:8000
+books\t443\thttp://127.0.0.1:5000
+music\t443\thttp://127.0.0.1:4533
+syncthing\t443\thttp://127.0.0.1:8384
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["tailscale-services-sync.service"]
+os = ["linux"]
+
+[bootstrap.compose.nas-media]
+project_dir = "/opt/nas/media"
+files = ["compose.yaml"]
+env_files = [".env"]
+project_name = "nas-media"
+sudo = true
+depends_on = ["package:apt:docker.io", "service:docker"]

@@ -1,0 +1,70 @@
+# Official Immich Compose stack for nineveh (pinned minor release).
+# Uses Immich's own vectorchord PostgreSQL + Valkey containers, Radeon 890M VA-API,
+# ZFS dataset /tank/apps/postgres/immich (recordsize=16K), and /tank/photos.
+services:
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION}
+    container_name: nas-immich-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2283:2283"
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    # GID 2000 receives rw POSIX ACL on /dev/dri/renderD128 via 90-nas-dri-media.rules
+    group_add:
+      - "2000"
+    environment:
+      TZ: America/Los_Angeles
+      DB_HOSTNAME: immich-postgres
+      DB_USERNAME: immich
+      DB_DATABASE_NAME: immich
+      DB_PASSWORD: ${IMMICH_DB_PASSWORD}
+      REDIS_HOSTNAME: immich-redis
+      IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
+    volumes:
+      - ${IMMICH_UPLOAD_LOCATION}:/data
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      immich-redis:
+        condition: service_healthy
+      immich-postgres:
+        condition: service_healthy
+
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION}
+    container_name: nas-immich-ml
+    restart: unless-stopped
+    environment:
+      TZ: America/Los_Angeles
+    volumes:
+      - /tank/apps/cache/immich-ml:/cache
+
+  immich-redis:
+    image: docker.io/valkey/valkey:8-alpine
+    container_name: nas-immich-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  immich-postgres:
+    image: ghcr.io/immich-app/postgres:16-vectorchord0.4.3-pgvectors0.2.0
+    container_name: nas-immich-postgres
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      TZ: America/Los_Angeles
+      POSTGRES_PASSWORD: ${IMMICH_DB_PASSWORD}
+      POSTGRES_USER: immich
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    volumes:
+      - /tank/apps/postgres/immich:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U immich -d immich"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s

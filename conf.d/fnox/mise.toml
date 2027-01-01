@@ -1,7 +1,8 @@
 # Always-on fnox secrets manager module (installed via Sigstore-verified packslip backend).
-# Bridges 1Password (`op`) and age-encrypted project configs (`fnox.toml`) into mise & Bash.
+# Bridges 1Password (`op`) and multi-recipient age-encrypted configs (`fnox.toml`) into mise & Bash.
 
 [tools]
+age = "latest"
 fnox = "latest"
 
 [dotfiles]

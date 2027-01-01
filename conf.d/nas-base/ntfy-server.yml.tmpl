@@ -1,0 +1,10 @@
+# Rendered by mise (`conf.d/nas-base/ntfy-server.yml.tmpl`).
+base-url: "http://nineveh.{{ secret(name='tailnet_domain') }}:2586"
+listen-http: ":2586"
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "72h"
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "read-write"
+enable-signup: false
+enable-login: true
+behind-proxy: false

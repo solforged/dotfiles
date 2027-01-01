@@ -1,0 +1,788 @@
+# Core Ubuntu NAS host infrastructure for nineveh.
+# Owns:
+#   - Accounts (`sol`, `media` 2000:2000, `ha_backup`)
+#   - Host packages (OpenZFS, Sanoid, Samba, Docker, smartmontools, nftables, unattended-upgrades)
+#   - ZFS scrub/snapshot policy & `/tank` directory layout
+#   - Tailnet-only Samba (`data`, `media`, `ha-backups`) + idempotent `smbpasswd` sync from fnox
+#   - Hardened OpenSSH & strict tailnet-only host firewall (`[bootstrap.linux.firewall]`)
+#   - Modular `tailscale-services-sync` (`svc:*` drop-ins under `/etc/nas/tailscale-services.d/`)
+#   - Standalone `ntfy` (`network_mode: host`, `127.0.0.1` + `tailscale0:2586`, plus `svc:ntfy`)
+#   - Hardware, systemd `OnFailure=`, Ubuntu `reboot-required`, and Compose health alerts
+
+# ------------------------------------------------------------------------------
+# Encrypted secret inputs (resolved via fnox multi-recipient age in fnox.toml)
+# ------------------------------------------------------------------------------
+[bootstrap.secrets.tailnet_domain]
+env = "TAILNET_DOMAIN"
+fnox = "TAILNET_DOMAIN"
+description = "Tailscale MagicDNS domain (e.g. example.ts.net)"
+
+[bootstrap.secrets.ntfy_topic]
+env = "NTFY_TOPIC"
+fnox = "NTFY_TOPIC"
+description = "ntfy topic for NAS hardware and service alerts"
+
+[bootstrap.secrets.nas_smb_user_password]
+env = "NAS_SMB_USER_PASSWORD"
+fnox = "NAS_SMB_USER_PASSWORD"
+description = "Samba password for sol (shared with nas-client CIFS)"
+
+[bootstrap.secrets.nas_smb_ha_backup_password]
+env = "NAS_SMB_HA_BACKUP_PASSWORD"
+fnox = "NAS_SMB_HA_BACKUP_PASSWORD"
+description = "Samba password for ha_backup (Home Assistant backups)"
+
+[bootstrap.secrets.nas_ssh_authorized_keys]
+env = "NAS_SSH_AUTHORIZED_KEYS"
+fnox = "NAS_SSH_AUTHORIZED_KEYS"
+description = "Authorized SSH public keys for sol (1Password Fleet SSH + YubiKey break-glass)"
+
+# ------------------------------------------------------------------------------
+# System accounts & groups
+# ------------------------------------------------------------------------------
+[bootstrap.groups.media]
+gid = 2000
+system = true
+
+[bootstrap.users.media]
+uid = 2000
+group = "media"
+system = true
+shell = "/usr/sbin/nologin"
+create_home = false
+comment = "Shared media and *arr service account"
+
+[bootstrap.groups.ha_backup]
+system = true
+
+[bootstrap.users.ha_backup]
+group = "ha_backup"
+system = true
+shell = "/usr/sbin/nologin"
+create_home = false
+comment = "Home Assistant SMB backup user"
+
+[bootstrap.groups.sol]
+gid = 1000
+
+[bootstrap.groups.sudo]
+system = true
+
+[bootstrap.groups.docker]
+system = true
+
+[bootstrap.groups.render]
+system = true
+
+[bootstrap.groups.video]
+system = true
+
+[bootstrap.users.sol]
+uid = 1000
+group = "sol"
+groups = ["sudo", "media", "docker", "render", "video"]
+shell = "/bin/bash"
+
+# ------------------------------------------------------------------------------
+# Host packages (Ubuntu 26.04 LTS native repositories)
+# ------------------------------------------------------------------------------
+[bootstrap.packages]
+"apt:curl" = { version = "latest", os = ["linux"] }
+"apt:docker-compose-v2" = { version = "latest", os = ["linux"] }
+"apt:docker.io" = { version = "latest", os = ["linux"] }
+"apt:jq" = { version = "latest", os = ["linux"] }
+"apt:nftables" = { version = "latest", os = ["linux"] }
+"apt:samba" = { version = "latest", os = ["linux"] }
+"apt:sanoid" = { version = "latest", os = ["linux"] }
+"apt:smartmontools" = { version = "latest", os = ["linux"] }
+"apt:unattended-upgrades" = { version = "latest", os = ["linux"] }
+"apt:zfsutils-linux" = { version = "latest", os = ["linux"] }
+"apt:zstd" = { version = "latest", os = ["linux"] }
+
+# ------------------------------------------------------------------------------
+# Host directories
+# ------------------------------------------------------------------------------
+[bootstrap.directories."/etc/mise"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/etc/nas"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/etc/nas/tailscale-services.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/etc/ntfy"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/etc/sanoid"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/etc/ssh/authorized_keys.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/opt/nas"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/opt/nas/ntfy"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/usr/local/lib/nas"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/var/cache/ntfy"]
+owner = "root"
+group = "root"
+mode = "0750"
+os = ["linux"]
+
+[bootstrap.directories."/var/lib/ntfy"]
+owner = "root"
+group = "root"
+mode = "0750"
+os = ["linux"]
+
+# ------------------------------------------------------------------------------
+# Storage, ZFS, Sanoid, and SMART
+# ------------------------------------------------------------------------------
+[bootstrap.files."/etc/tmpfiles.d/nas-tank.conf"]
+source = "tmpfiles-tank.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/sanoid/sanoid.conf"]
+source = "sanoid.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/zfs/zed.d/zed.rc"]
+source = "zed.rc"
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["zfs-zed"]
+os = ["linux"]
+
+[bootstrap.files."/etc/smartd.conf"]
+source = "smartd.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["smartmontools"]
+os = ["linux"]
+
+# ------------------------------------------------------------------------------
+# Samba (tailnet-only SMB2/3 + idempotent password convergence from fnox)
+# ------------------------------------------------------------------------------
+[bootstrap.files."/etc/samba/smbusers"]
+content = "sol = admin\n"
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["smbd"]
+os = ["linux"]
+
+[bootstrap.files."/etc/samba/smb.conf"]
+source = "smb.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["smbd"]
+os = ["linux"]
+
+[bootstrap.files."/etc/nas/smb-passwords.env"]
+content = """
+NAS_SMB_USER_PASSWORD='{{ secret(name="nas_smb_user_password") }}'
+NAS_SMB_HA_BACKUP_PASSWORD='{{ secret(name="nas_smb_ha_backup_password") }}'
+"""
+template = true
+owner = "root"
+group = "root"
+mode = "0600"
+notify = ["nas-smb-sync.service"]
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-smb-sync.sh"]
+source = "nas-smb-sync.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-smb-sync.service"]
+content = """
+[Unit]
+Description=Converge Samba tdbsam passwords from /etc/nas/smb-passwords.env
+After=smbd.service
+Wants=smbd.service
+ConditionPathExists=/etc/nas/smb-passwords.env
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/nas/nas-smb-sync.sh
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+# ------------------------------------------------------------------------------
+# OpenSSH hardening & authorized keys (encrypted in fnox)
+# ------------------------------------------------------------------------------
+[bootstrap.files."/etc/ssh/sshd_config.d/90-nas.conf"]
+source = "sshd-nas.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["ssh"]
+os = ["linux"]
+
+[bootstrap.files."/etc/ssh/authorized_keys.d/sol"]
+content = """
+{{ secret(name="nas_ssh_authorized_keys") }}
+"""
+template = true
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+# ------------------------------------------------------------------------------
+# Tailscale Services (svc:*) declarative reconciler
+# ------------------------------------------------------------------------------
+[bootstrap.files."/usr/local/lib/nas/nas-tailscale-services-sync.sh"]
+source = "nas-tailscale-services-sync.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+notify = ["tailscale-services-sync.service"]
+os = ["linux"]
+
+[bootstrap.files."/etc/nas/tailscale-services.d/00-nas-base.tsv"]
+content = """
+# service\thttps_port\tbackend_target
+ntfy\t443\thttp://127.0.0.1:2586
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["tailscale-services-sync.service"]
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/tailscale-services-sync.service"]
+content = """
+[Unit]
+Description=Reconcile declarative Tailscale Services (svc:*) handlers
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+OnFailure=nas-alert@%n.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/nas/nas-tailscale-services-sync.sh
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+# ------------------------------------------------------------------------------
+# Standalone ntfy server + hardware, systemd, reboot, and Compose alerts
+# ------------------------------------------------------------------------------
+[bootstrap.files."/etc/ntfy/server.yml"]
+source = "ntfy-server.yml.tmpl"
+template = true
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/ntfy/compose.yaml"]
+source = "ntfy-compose.yaml"
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/nas/alerts.env"]
+content = """
+NTFY_URL="http://127.0.0.1:2586/{{ secret(name='ntfy_topic') }}"
+"""
+template = true
+owner = "root"
+group = "root"
+mode = "0640"
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-ntfy-send.sh"]
+source = "nas-ntfy-send.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-zed-notify.sh"]
+source = "nas-zed-notify.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-smartd-notify.sh"]
+source = "nas-smartd-notify.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-ecc-check.sh"]
+source = "nas-ecc-check.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-unit-fail-notify.sh"]
+source = "nas-unit-fail-notify.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-reboot-check.sh"]
+source = "nas-reboot-check.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-compose-health.sh"]
+source = "nas-compose-health.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-alert@.service"]
+content = """
+[Unit]
+Description=Send ntfy failure alert for %i
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nas/nas-unit-fail-notify.sh %i
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-ecc-check.service"]
+content = """
+[Unit]
+Description=Check EDAC ECC memory error counters and alert via ntfy
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nas/nas-ecc-check.sh
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-ecc-check.timer"]
+content = """
+[Unit]
+Description=Periodic EDAC ECC memory error check
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-compose-health.service"]
+content = """
+[Unit]
+Description=Check nas-* Docker Compose container health and alert via ntfy
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nas/nas-compose-health.sh
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-compose-health.timer"]
+content = """
+[Unit]
+Description=Periodic Docker Compose container health check
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-reboot-check.service"]
+content = """
+[Unit]
+Description=Alert via ntfy when Ubuntu security updates require a reboot
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nas/nas-reboot-check.sh
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-reboot-check.timer"]
+content = """
+[Unit]
+Description=Daily check for Ubuntu reboot-required flag
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+# Wire OnFailure= alerts onto critical host units
+[bootstrap.directories."/etc/systemd/system/smbd.service.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/smbd.service.d/on-failure.conf"]
+content = """
+[Unit]
+OnFailure=nas-alert@%n.service
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.directories."/etc/systemd/system/sanoid.service.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/sanoid.service.d/on-failure.conf"]
+content = """
+[Unit]
+OnFailure=nas-alert@%n.service
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.directories."/etc/systemd/system/docker.service.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/docker.service.d/on-failure.conf"]
+content = """
+[Unit]
+OnFailure=nas-alert@%n.service
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.directories."/etc/systemd/system/tailscaled.service.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/tailscaled.service.d/on-failure.conf"]
+content = """
+[Unit]
+OnFailure=nas-alert@%n.service
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.directories."/etc/systemd/system/mise-bootstrap-pull.service.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/mise-bootstrap-pull.service.d/on-failure.conf"]
+content = """
+[Unit]
+OnFailure=nas-alert@%n.service
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+# ------------------------------------------------------------------------------
+# Ubuntu unattended security patches (never auto-reboot; ntfy alerts instead)
+# ------------------------------------------------------------------------------
+[bootstrap.files."/etc/apt/apt.conf.d/20auto-upgrades"]
+content = """
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/apt/apt.conf.d/52nas-unattended-upgrades"]
+content = """
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+# ------------------------------------------------------------------------------
+# Strict tailnet-only host firewall (nftables)
+# ------------------------------------------------------------------------------
+[bootstrap.linux.firewall]
+backend = "nftables"
+default_incoming = "deny"
+default_outgoing = "allow"
+# Required because SSH is intentionally restricted to interface = "tailscale0"
+allow_lockout = true
+
+[[bootstrap.linux.firewall.rules]]
+name = "ssh-tailscale"
+port = 22
+protocol = "tcp"
+interface = "tailscale0"
+action = "allow"
+
+[[bootstrap.linux.firewall.rules]]
+name = "smb-tailscale"
+port = 445
+protocol = "tcp"
+interface = "tailscale0"
+action = "allow"
+
+[[bootstrap.linux.firewall.rules]]
+name = "syncthing-tcp-tailscale"
+port = 22000
+protocol = "tcp"
+interface = "tailscale0"
+action = "allow"
+
+[[bootstrap.linux.firewall.rules]]
+name = "syncthing-udp-tailscale"
+port = 22000
+protocol = "udp"
+interface = "tailscale0"
+action = "allow"
+
+[[bootstrap.linux.firewall.rules]]
+name = "ntfy-tailscale"
+port = 2586
+protocol = "tcp"
+interface = "tailscale0"
+action = "allow"
+
+[[bootstrap.linux.firewall.rules]]
+name = "tailscale-wireguard"
+port = 41641
+protocol = "udp"
+action = "allow"
+
+# ------------------------------------------------------------------------------
+# Host services & standalone ntfy Compose project
+# ------------------------------------------------------------------------------
+[bootstrap.services.docker]
+state = "running"
+enabled = true
+
+[bootstrap.services.ssh]
+state = "running"
+enabled = true
+
+[bootstrap.services.tailscaled]
+state = "running"
+enabled = true
+
+[bootstrap.services.smbd]
+state = "running"
+enabled = true
+
+[bootstrap.services.nmbd]
+state = "stopped"
+enabled = false
+masked = true
+
+[bootstrap.services.smartmontools]
+state = "running"
+enabled = true
+
+[bootstrap.services."sanoid.timer"]
+state = "running"
+enabled = true
+
+[bootstrap.services.zfs-zed]
+state = "running"
+enabled = true
+
+[bootstrap.services."zfs-scrub-monthly@tank.timer"]
+state = "running"
+enabled = true
+
+[bootstrap.services."tailscale-services-sync.service"]
+state = "running"
+enabled = true
+
+[bootstrap.services."nas-smb-sync.service"]
+state = "running"
+enabled = true
+
+[bootstrap.services."nas-ecc-check.timer"]
+state = "running"
+enabled = true
+
+[bootstrap.services."nas-compose-health.timer"]
+state = "running"
+enabled = true
+
+[bootstrap.services."nas-reboot-check.timer"]
+state = "running"
+enabled = true
+
+[bootstrap.services.unattended-upgrades]
+state = "running"
+enabled = true
+
+[bootstrap.compose.nas-ntfy]
+project_dir = "/opt/nas/ntfy"
+files = ["compose.yaml"]
+project_name = "nas-ntfy"
+sudo = true
+depends_on = ["package:apt:docker.io", "service:docker"]
+
+# ------------------------------------------------------------------------------
+# Day-2 NAS maintenance tasks
+# ------------------------------------------------------------------------------
+[tasks."nas:health"]
+description = "Inspect ZFS pool, sensors, ECC counters, Tailscale Services, and Compose stacks"
+run = """
+set -euo pipefail
+echo "==> ZFS pool status"
+zpool status tank || true
+echo ""
+echo "==> Hardware sensors & ECC"
+sensors 2>/dev/null || true
+edac-util -v 2>/dev/null || true
+echo ""
+echo "==> Tailscale Services"
+tailscale serve status || true
+echo ""
+echo "==> Docker Compose projects"
+sudo docker compose ls || true
+echo ""
+echo "==> Reboot required?"
+if [ -f /var/run/reboot-required ]; then
+  cat /var/run/reboot-required
+  cat /var/run/reboot-required.pkgs 2>/dev/null || true
+else
+  echo "No reboot required."
+fi
+"""
+
+[tasks."nas:update-images"]
+description = "Intentionally pull updated images and recreate all /opt/nas/* Compose stacks"
+run = """
+set -euo pipefail
+for dir in /opt/nas/*; do
+  [ -f "$dir/compose.yaml" ] || continue
+  name="nas-$(basename "$dir")"
+  echo "==> Updating $name ($dir)"
+  sudo docker compose --project-name "$name" --project-directory "$dir" pull
+  sudo docker compose --project-name "$name" --project-directory "$dir" up -d --wait
+done
+echo "==> Pruning dangling images"
+sudo docker image prune -f
+"""

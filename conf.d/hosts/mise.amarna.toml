@@ -9,3 +9,7 @@
 
 [env]
 WORKSTATION_HOST = "amarna"
+
+[bootstrap.packages]
+# Required for systemd CIFS automounts when `nas-client` is enabled on Omarchy
+"pacman:cifs-utils" = { version = "latest", os = ["linux"] }

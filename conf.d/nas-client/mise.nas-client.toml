@@ -1,0 +1,53 @@
+# Cross-platform workstation NAS client module (`nas-client`).
+# Owns:
+#   - Remote inventory for pushing/previewing nineveh (`mise bootstrap remote nineveh`)
+#   - Cross-platform SMB mount & remote deploy tasks (`nas:mount`, `nas:plan`, `nas:deploy`)
+#
+# On Linux workstations (e.g. amarna / Omarchy), pair with `nas-client-linux`
+# (or use the `nas-linux` env_set) to also manage systemd CIFS automounts.
+
+[bootstrap.remote.hosts.nineveh]
+host = "nineveh"
+user = "sol"
+tags = ["nas"]
+mise_env = ["nineveh"]
+install_mise = true
+
+[tasks."nas:plan"]
+description = "Preview bootstrap changes on nineveh over SSH without applying"
+run = "mise bootstrap remote nineveh --dry-run"
+
+[tasks."nas:deploy"]
+description = "Push and converge this mise configuration onto nineveh over SSH"
+run = "mise bootstrap remote nineveh"
+
+[tasks."nas:status"]
+description = "Check remote bootstrap status for nineveh"
+run = "mise bootstrap remote status"
+
+[tasks."nas:mount"]
+description = "Mount nineveh data and media SMB shares on macOS or verify automounts on Linux"
+run = """
+set -euo pipefail
+case "$(uname -s)" in
+  Darwin)
+    for share in data media; do
+      if [ -d "/Volumes/$share" ] && mount | grep -q "on /Volumes/$share "; then
+        echo "Already mounted: /Volumes/$share"
+      else
+        echo "Opening smb://sol@nineveh/$share via Finder..."
+        open "smb://sol@nineveh/$share"
+      fi
+    done
+    ;;
+  Linux)
+    for dir in /mnt/nineveh/data /mnt/nineveh/media; do
+      ls "$dir" >/dev/null && echo "Mounted: $dir"
+    done
+    ;;
+  *)
+    echo "Unsupported OS: $(uname -s)" >&2
+    exit 1
+    ;;
+esac
+"""

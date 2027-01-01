@@ -1,0 +1,199 @@
+# Downloads & *arr automation stack for nineveh.
+#   - ts-qbit: dedicated Tailscale + Mullvad exit-node sidecar with kernel iptables
+#     kill-switch for UID 2000 (keeps host internet egress completely clean)
+#   - qbittorrent: shares ts-qbit's network namespace, bound to tailscale0
+#   - prowlarr, sonarr, radarr, bazarr, lidarr, seerr: bound to 127.0.0.1 -> svc:*
+#   - recyclarr: invoked daily via nas-recyclarr.timer (`profiles: ["manual"]`)
+services:
+  ts-qbit:
+    image: tailscale/tailscale:stable
+    container_name: nas-ts-qbit
+    hostname: nineveh-qbit
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    entrypoint:
+      - /opt/ts-qbit-entrypoint.sh
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      TZ: America/Los_Angeles
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_AUTHKEY: ${TS_QBIT_AUTHKEY}
+      TS_HOSTNAME: nineveh-qbit
+      TS_EXTRA_ARGS: "--exit-node=auto:any --exit-node-allow-lan-access=false --advertise-tags=tag:nas"
+    volumes:
+      - /tank/apps/state/ts-qbit:/var/lib/tailscale
+      - /opt/nas/downloads/ts-qbit-entrypoint.sh:/opt/ts-qbit-entrypoint.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "ip link show tailscale0 >/dev/null 2>&1 && tailscale status --json | grep -q '\"BackendState\":\"Running\"' && tailscale status --json | grep -q '\"ExitNodeStatus\"'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5
+    container_name: nas-qbittorrent
+    restart: unless-stopped
+    network_mode: "service:ts-qbit"
+    depends_on:
+      ts-qbit:
+        condition: service_healthy
+    environment:
+      TZ: America/Los_Angeles
+      PUID: "2000"
+      PGID: "2000"
+      UMASK: "002"
+      WEBUI_PORT: "8080"
+    volumes:
+      - /tank/apps/state/qbittorrent:/config
+      - /tank/media:/tank/media
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:1
+    container_name: nas-prowlarr
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9696:9696"
+    environment:
+      TZ: America/Los_Angeles
+      PUID: "2000"
+      PGID: "2000"
+      UMASK: "002"
+    volumes:
+      - /tank/apps/state/prowlarr:/config
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9696/ping >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:4
+    container_name: nas-sonarr
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8989:8989"
+    environment:
+      TZ: America/Los_Angeles
+      PUID: "2000"
+      PGID: "2000"
+      UMASK: "002"
+    volumes:
+      - /tank/apps/state/sonarr:/config
+      - /tank/media:/tank/media
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8989/ping >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:5
+    container_name: nas-radarr
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7878:7878"
+    environment:
+      TZ: America/Los_Angeles
+      PUID: "2000"
+      PGID: "2000"
+      UMASK: "002"
+    volumes:
+      - /tank/apps/state/radarr:/config
+      - /tank/media:/tank/media
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:7878/ping >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:1
+    container_name: nas-bazarr
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6767:6767"
+    environment:
+      TZ: America/Los_Angeles
+      PUID: "2000"
+      PGID: "2000"
+      UMASK: "002"
+    volumes:
+      - /tank/apps/state/bazarr:/config
+      - /tank/media:/tank/media
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:6767/ping >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:2
+    container_name: nas-lidarr
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8686:8686"
+    environment:
+      TZ: America/Los_Angeles
+      PUID: "2000"
+      PGID: "2000"
+      UMASK: "002"
+    volumes:
+      - /tank/apps/state/lidarr:/config
+      - /tank/media:/tank/media
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8686/ping >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: nas-seerr
+    restart: unless-stopped
+    user: "2000:2000"
+    ports:
+      - "127.0.0.1:5055:5055"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TZ: America/Los_Angeles
+      PORT: "5055"
+    volumes:
+      - /tank/apps/state/seerr:/app/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5055/api/v1/status >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:7
+    container_name: nas-recyclarr
+    profiles:
+      - manual
+    user: "2000:2000"
+    environment:
+      TZ: America/Los_Angeles
+    volumes:
+      - /tank/apps/state/recyclarr:/config
+      - /opt/nas/downloads/recyclarr/recyclarr.yml:/config/recyclarr.yml:ro
+      - /opt/nas/downloads/recyclarr/secrets.yml:/config/secrets.yml:ro

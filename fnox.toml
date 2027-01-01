@@ -1,0 +1,31 @@
+# Multi-recipient age-encrypted secrets and private topology values for this repo.
+# Safe to commit publicly: only public `age1...` recipients and encrypted ciphertext
+# ever belong here (never private keys or plaintext values).
+#
+# Populate recipients before running `fnox set`:
+#   1. Generate a local key on nineveh:  sudo age-keygen -o /etc/mise/fnox-age.txt
+#   2. Generate workstation keys:        age-keygen -o ~/.config/fnox/age.txt
+#   3. Add each public recipient (plus YubiKey PIV recovery recipients) to
+#      [providers.fleet].recipients below.
+#
+# Required NAS secrets (`fnox set --provider fleet <KEY>`):
+#   TAILNET_DOMAIN              Tailscale MagicDNS domain (e.g. example.ts.net)
+#   NTFY_TOPIC                  ntfy alert topic (e.g. nineveh-alerts)
+#   NAS_SMB_USER_PASSWORD       Samba password for `sol` (shared with nas-client CIFS)
+#   NAS_SMB_HA_BACKUP_PASSWORD  Samba password for `ha_backup` (Home Assistant backups)
+#   KAVITA_TOKEN_KEY            64-byte base64 JWT signing key for Kavita
+#   IMMICH_DB_PASSWORD          PostgreSQL password for Immich's Compose database
+#   TS_QBIT_AUTHKEY             Tailscale auth key or OAuth secret for ts-qbit sidecar
+#   SONARR_API_KEY              Sonarr API key for daily Recyclarr TRaSH sync
+#   RADARR_API_KEY              Radarr API key for daily Recyclarr TRaSH sync
+#
+# Optional NAS secrets:
+#   NAS_SSH_AUTHORIZED_KEYS     Newline-separated SSH public keys for `sol` (if kept encrypted)
+
+default_provider = "fleet"
+
+[providers.fleet]
+type = "age"
+# Add public recipients for nineveh, each workstation, and YubiKey PIV recovery keys:
+recipients = []
+key_file = "~/.config/fnox/age.txt"

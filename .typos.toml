@@ -1,4 +1,8 @@
 # Typos spellchecker exceptions for tool names and Omarchy/mise identifiers
+[default]
+# Navidrome environment variables (`ND_*`)
+extend-ignore-re = ["\\bND_[A-Z0-9_]+\\b"]
+
 [default.extend-words]
 omarchy = "omarchy"
 amarna = "amarna"
@@ -22,3 +26,25 @@ keybinds = "keybinds"
 gpgsign = "gpgsign"
 signingkey = "signingkey"
 zdiff = "zdiff"
+nineveh = "nineveh"
+ntfy = "ntfy"
+edac = "edac"
+smbd = "smbd"
+nmbd = "nmbd"
+tdbsam = "tdbsam"
+seerr = "seerr"
+sanoid = "sanoid"
+recyclarr = "recyclarr"
+prowlarr = "prowlarr"
+sonarr = "sonarr"
+radarr = "radarr"
+bazarr = "bazarr"
+lidarr = "lidarr"
+navidrome = "navidrome"
+kavita = "kavita"
+immich = "immich"
+valkey = "valkey"
+vectorchord = "vectorchord"
+rasdaemon = "rasdaemon"
+tailscaled = "tailscaled"
+tailnet = "tailnet"

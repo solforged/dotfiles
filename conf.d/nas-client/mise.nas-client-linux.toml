@@ -1,0 +1,136 @@
+# Linux-only workstation NAS CIFS automounts (`nas-client-linux`).
+# Kept separate from `mise.nas-client.toml` because system-scope `[bootstrap.services]`
+# entries are Linux-only (macOS fails explicit `mise bootstrap services` if present).
+
+[bootstrap.secrets.nas_smb_user_password]
+env = "NAS_SMB_USER_PASSWORD"
+fnox = "NAS_SMB_USER_PASSWORD"
+description = "Samba password for sol on nineveh"
+
+[bootstrap.directories."/etc/mise"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/mnt/nineveh"]
+owner = "sol"
+group = "sol"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/mnt/nineveh/data"]
+owner = "sol"
+group = "sol"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/mnt/nineveh/media"]
+owner = "sol"
+group = "sol"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/mise/nineveh-smb.cred"]
+content = """
+username=sol
+password={{ secret(name="nas_smb_user_password") }}
+domain=WORKGROUP
+"""
+template = true
+owner = "root"
+group = "root"
+mode = "0600"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/mnt-nineveh-data.mount"]
+content = """
+[Unit]
+Description=nineveh SMB share (data)
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+ConditionPathExists=/etc/mise/nineveh-smb.cred
+
+[Mount]
+What=//nineveh/data
+Where=/mnt/nineveh/data
+Type=cifs
+Options=credentials=/etc/mise/nineveh-smb.cred,uid=sol,gid=sol,file_mode=0644,dir_mode=0755,iocharset=utf8,nosuid,nodev,noexec,_netdev
+TimeoutSec=30
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/mnt-nineveh-data.automount"]
+content = """
+[Unit]
+Description=Automount nineveh SMB share (data)
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Automount]
+Where=/mnt/nineveh/data
+TimeoutIdleSec=600
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/mnt-nineveh-media.mount"]
+content = """
+[Unit]
+Description=nineveh SMB share (media)
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+ConditionPathExists=/etc/mise/nineveh-smb.cred
+
+[Mount]
+What=//nineveh/media
+Where=/mnt/nineveh/media
+Type=cifs
+Options=credentials=/etc/mise/nineveh-smb.cred,uid=sol,gid=sol,file_mode=0644,dir_mode=0755,iocharset=utf8,nosuid,nodev,noexec,_netdev
+TimeoutSec=30
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/mnt-nineveh-media.automount"]
+content = """
+[Unit]
+Description=Automount nineveh SMB share (media)
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Automount]
+Where=/mnt/nineveh/media
+TimeoutIdleSec=600
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.services."mnt-nineveh-data.automount"]
+state = "running"
+enabled = true
+
+[bootstrap.services."mnt-nineveh-media.automount"]
+state = "running"
+enabled = true

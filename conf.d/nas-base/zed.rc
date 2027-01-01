@@ -1,0 +1,7 @@
+# ZFS Event Daemon alert routing via local ntfy.
+# Managed by mise (`conf.d/nas-base/zed.rc`).
+ZED_EMAIL_PROG="/usr/local/lib/nas/nas-zed-notify.sh"
+ZED_EMAIL_OPTS="@SUBJECT@"
+ZED_EMAIL_ADDR="nineveh-alerts"
+ZED_NOTIFY_VERBOSE=0
+ZED_NOTIFY_INTERVAL_SECS=3600

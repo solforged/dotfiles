@@ -1,0 +1,128 @@
+# Media & personal apps Compose stack for nineveh.
+# Mounts exact /tank/media and /tank/data paths so existing NixOS SQLite state
+# under /tank/apps/state/* migrates in-place without rebuilding libraries.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10
+    container_name: nas-jellyfin
+    restart: unless-stopped
+    user: "2000:2000"
+    ports:
+      - "127.0.0.1:8096:8096"
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    environment:
+      TZ: America/Los_Angeles
+      JELLYFIN_DATA_DIR: /tank/apps/state/jellyfin
+      JELLYFIN_CONFIG_DIR: /tank/apps/state/jellyfin/config
+      JELLYFIN_CACHE_DIR: /tank/apps/cache/jellyfin
+      JELLYFIN_LOG_DIR: /tank/apps/state/jellyfin/log
+    volumes:
+      - /tank/apps/state/jellyfin:/tank/apps/state/jellyfin
+      - /tank/apps/cache/jellyfin:/tank/apps/cache/jellyfin
+      - /tank/media:/tank/media:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8096/health | grep -qx Healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:2
+    container_name: nas-audiobookshelf
+    restart: unless-stopped
+    user: "2000:2000"
+    ports:
+      - "127.0.0.1:8000:80"
+    environment:
+      TZ: America/Los_Angeles
+    volumes:
+      - /tank/apps/state/audiobookshelf/config:/config
+      - /tank/apps/state/audiobookshelf/metadata:/metadata
+      - /tank/media/Audiobooks:/tank/media/Audiobooks
+      - /tank/media/Podcasts:/tank/media/Podcasts
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/healthcheck >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  kavita:
+    image: jvmilazz0/kavita:0.8
+    container_name: nas-kavita
+    restart: unless-stopped
+    user: "2000:2000"
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      TZ: America/Los_Angeles
+      TOKEN_KEY: ${KAVITA_TOKEN_KEY}
+    volumes:
+      - /tank/apps/state/kavita:/kavita/config
+      - /tank/media/Books:/tank/media/Books
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:5000/api/health >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  navidrome:
+    image: deluan/navidrome:0
+    container_name: nas-navidrome
+    restart: unless-stopped
+    user: "2000:2000"
+    ports:
+      - "127.0.0.1:4533:4533"
+    environment:
+      TZ: America/Los_Angeles
+      ND_ADDRESS: 0.0.0.0
+      ND_PORT: "4533"
+      ND_MUSICFOLDER: /tank/media/Music
+      ND_DATAFOLDER: /tank/apps/state/navidrome
+      ND_CACHEFOLDER: /tank/apps/cache/navidrome
+      ND_BASEURL: https://music.${TAILNET_DOMAIN}
+      ND_ENABLESHARING: "false"
+      ND_ENABLETRANSCODINGCONFIG: "true"
+      ND_AUTOIMPORTPLAYLISTS: "true"
+      ND_SCANSCHEDULE: "@every 1h"
+    volumes:
+      - /tank/media/Music:/tank/media/Music:ro
+      - /tank/apps/state/navidrome:/tank/apps/state/navidrome
+      - /tank/apps/cache/navidrome:/tank/apps/cache/navidrome
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4533/ping >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  syncthing:
+    image: syncthing/syncthing:2
+    container_name: nas-syncthing
+    restart: unless-stopped
+    # Host networking lets :22000 respect the host nftables tailscale0 firewall
+    # while the GUI binds strictly to 127.0.0.1:8384 for svc:syncthing.
+    network_mode: host
+    command:
+      - serve
+      - --config=/tank/apps/state/syncthing
+      - --data=/tank/apps/state/syncthing/db
+      - --gui-address=127.0.0.1:8384
+      - --no-browser
+      - --no-default-folder
+    environment:
+      TZ: America/Los_Angeles
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /tank/apps/state/syncthing:/tank/apps/state/syncthing
+      - /tank/data:/tank/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fkLsS -m 5 http://127.0.0.1:8384/rest/noauth/health | grep -q OK"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

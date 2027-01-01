@@ -1,0 +1,138 @@
+# Media downloads & *arr automation module for nineveh:
+#   - ts-qbit (Tailscale + Mullvad exit-node sidecar with kernel iptables kill-switch)
+#   - qBittorrent, Prowlarr, Sonarr, Radarr, Bazarr, Lidarr, Seerr
+#   - Daily Recyclarr TRaSH Guides sync (dormant until API keys are seeded via fnox)
+
+[bootstrap.secrets.ts_qbit_authkey]
+env = "TS_QBIT_AUTHKEY"
+fnox = "TS_QBIT_AUTHKEY"
+description = "Tailscale auth key or OAuth secret for the ts-qbit Mullvad sidecar"
+
+[bootstrap.secrets.sonarr_api_key]
+env = "SONARR_API_KEY"
+fnox = "SONARR_API_KEY"
+description = "Sonarr API key for daily Recyclarr TRaSH sync"
+
+[bootstrap.secrets.radarr_api_key]
+env = "RADARR_API_KEY"
+fnox = "RADARR_API_KEY"
+description = "Radarr API key for daily Recyclarr TRaSH sync"
+
+[bootstrap.directories."/opt/nas/downloads"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.directories."/opt/nas/downloads/recyclarr"]
+owner = "root"
+group = "media"
+mode = "0750"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/downloads/compose.yaml"]
+source = "compose.yaml"
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/downloads/ts-qbit-entrypoint.sh"]
+source = "ts-qbit-entrypoint.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/downloads/.env"]
+content = """
+TS_QBIT_AUTHKEY={{ secret(name="ts_qbit_authkey") }}
+"""
+template = true
+owner = "root"
+group = "root"
+mode = "0600"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/downloads/recyclarr/recyclarr.yml"]
+source = "recyclarr.yml"
+owner = "root"
+group = "media"
+mode = "0640"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/downloads/recyclarr/secrets.yml"]
+content = """
+sonarr_api_key: "{{ secret(name='sonarr_api_key') }}"
+radarr_api_key: "{{ secret(name='radarr_api_key') }}"
+"""
+template = true
+owner = "root"
+group = "media"
+mode = "0640"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-recyclarr.service"]
+content = """
+[Unit]
+Description=Sync TRaSH Guides profiles into Sonarr and Radarr via Recyclarr
+After=docker.service network-online.target
+Requires=docker.service
+ConditionPathExists=/opt/nas/downloads/recyclarr/secrets.yml
+OnFailure=nas-alert@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker compose --project-name nas-downloads --project-directory /opt/nas/downloads run --rm recyclarr sync
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-recyclarr.timer"]
+content = """
+[Unit]
+Description=Run Recyclarr TRaSH Guides sync daily
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/nas/tailscale-services.d/30-nas-downloads.tsv"]
+content = """
+# service\thttps_port\tbackend_target
+qbit\t443\thttp://127.0.0.1:8080
+prowlarr\t443\thttp://127.0.0.1:9696
+sonarr\t443\thttp://127.0.0.1:8989
+radarr\t443\thttp://127.0.0.1:7878
+bazarr\t443\thttp://127.0.0.1:6767
+lidarr\t443\thttp://127.0.0.1:8686
+requests\t443\thttp://127.0.0.1:5055
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["tailscale-services-sync.service"]
+os = ["linux"]
+
+[bootstrap.services."nas-recyclarr.timer"]
+state = "running"
+enabled = true
+
+[bootstrap.compose.nas-downloads]
+project_dir = "/opt/nas/downloads"
+files = ["compose.yaml"]
+env_files = [".env"]
+project_name = "nas-downloads"
+sudo = true
+depends_on = ["package:apt:docker.io", "service:docker"]

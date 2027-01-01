@@ -73,7 +73,7 @@ description = "Validate mise profiles and run hk linters (or shellcheck fallback
 run = """
 set -euo pipefail
 cd "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}"
-for env_name in omarchy "omarchy,amarna" macos macos-lite nas; do
+for env_name in omarchy "omarchy,amarna" "omarchy,amarna,nas-client,nas-client-linux" macos "macos,nas-client" macos-lite nas nineveh; do
   echo "==> Checking profile: $env_name"
   mise -E "$env_name" config ls >/dev/null
 done
@@ -82,8 +82,8 @@ if command -v hk >/dev/null 2>&1; then
   hk check --all
 elif command -v shellcheck >/dev/null 2>&1; then
   echo "==> hk not installed yet; running shellcheck fallback"
-  shellcheck -s sh install.sh conf.d/git/hooks/run-hk
-  shellcheck -s bash -e SC1090,SC1091 conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg
+  shellcheck -s sh install.sh conf.d/git/hooks/run-hk conf.d/nas-downloads/ts-qbit-entrypoint.sh
+  shellcheck -s bash -e SC1090,SC1091 conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg conf.d/nas-base/*.sh conf.d/nas-photos/*.sh
 else
   echo "hk and shellcheck not installed yet; run 'mise install' to install linters"
 fi
