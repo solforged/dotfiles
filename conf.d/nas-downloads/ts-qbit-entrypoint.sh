@@ -11,6 +11,16 @@ set -eu
 
 qbit_uid=2000
 
+pick_tables_bin() {
+  for candidate in "$@"; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -L OUTPUT >/dev/null 2>&1; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
 ensure_rule() {
   bin="$1"
   shift
@@ -19,25 +29,27 @@ ensure_rule() {
   fi
 }
 
-if command -v iptables >/dev/null 2>&1 && iptables -L OUTPUT >/dev/null 2>&1; then
-  ensure_rule iptables OUTPUT -m owner --uid-owner "$qbit_uid" -o lo -j ACCEPT
-  ensure_rule iptables OUTPUT -m owner --uid-owner "$qbit_uid" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-  ensure_rule iptables OUTPUT -m owner --uid-owner "$qbit_uid" -o tailscale0 -d 100.100.100.100 -j ACCEPT
-  ensure_rule iptables OUTPUT -m owner --uid-owner "$qbit_uid" -d 100.64.0.0/10 -j DROP
-  ensure_rule iptables OUTPUT -m owner --uid-owner "$qbit_uid" -o tailscale0 -j ACCEPT
-  ensure_rule iptables OUTPUT -m owner --uid-owner "$qbit_uid" -j DROP
+ipt4="$(pick_tables_bin iptables-nft iptables || true)"
+if [ -n "$ipt4" ]; then
+  ensure_rule "$ipt4" OUTPUT -m owner --uid-owner "$qbit_uid" -o lo -j ACCEPT
+  ensure_rule "$ipt4" OUTPUT -m owner --uid-owner "$qbit_uid" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+  ensure_rule "$ipt4" OUTPUT -m owner --uid-owner "$qbit_uid" -o tailscale0 -d 100.100.100.100 -j ACCEPT
+  ensure_rule "$ipt4" OUTPUT -m owner --uid-owner "$qbit_uid" -d 100.64.0.0/10 -j DROP
+  ensure_rule "$ipt4" OUTPUT -m owner --uid-owner "$qbit_uid" -o tailscale0 -j ACCEPT
+  ensure_rule "$ipt4" OUTPUT -m owner --uid-owner "$qbit_uid" -j DROP
 else
   echo "ERROR: iptables unavailable inside ts-qbit; refusing to start without kill-switch." >&2
   exit 1
 fi
 
-if command -v ip6tables >/dev/null 2>&1 && ip6tables -L OUTPUT >/dev/null 2>&1; then
-  ensure_rule ip6tables OUTPUT -m owner --uid-owner "$qbit_uid" -o lo -j ACCEPT
-  ensure_rule ip6tables OUTPUT -m owner --uid-owner "$qbit_uid" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-  ensure_rule ip6tables OUTPUT -m owner --uid-owner "$qbit_uid" -o tailscale0 -d fd7a:115c:a1e0::53 -j ACCEPT
-  ensure_rule ip6tables OUTPUT -m owner --uid-owner "$qbit_uid" -d fd7a:115c:a1e0::/48 -j DROP
-  ensure_rule ip6tables OUTPUT -m owner --uid-owner "$qbit_uid" -o tailscale0 -j ACCEPT
-  ensure_rule ip6tables OUTPUT -m owner --uid-owner "$qbit_uid" -j DROP
+ipt6="$(pick_tables_bin ip6tables-nft ip6tables || true)"
+if [ -n "$ipt6" ]; then
+  ensure_rule "$ipt6" OUTPUT -m owner --uid-owner "$qbit_uid" -o lo -j ACCEPT
+  ensure_rule "$ipt6" OUTPUT -m owner --uid-owner "$qbit_uid" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+  ensure_rule "$ipt6" OUTPUT -m owner --uid-owner "$qbit_uid" -o tailscale0 -d fd7a:115c:a1e0::53 -j ACCEPT
+  ensure_rule "$ipt6" OUTPUT -m owner --uid-owner "$qbit_uid" -d fd7a:115c:a1e0::/48 -j DROP
+  ensure_rule "$ipt6" OUTPUT -m owner --uid-owner "$qbit_uid" -o tailscale0 -j ACCEPT
+  ensure_rule "$ipt6" OUTPUT -m owner --uid-owner "$qbit_uid" -j DROP
 fi
 
 exec /usr/local/bin/containerboot
