@@ -21,3 +21,18 @@
 [[ -r "$HOME/.config/bash/macos.bashrc" ]] && source "$HOME/.config/bash/macos.bashrc"
 [[ -r "$HOME/.config/bash/shared.bashrc" ]] && source "$HOME/.config/bash/shared.bashrc"
 ''' }
+
+# bash-glint (Rust Readline loadable builtin, loaded by shared.bashrc when present).
+# Cloned at the repos step, then built after tools (rust via `dev`) by the
+# post-tools hook below. NAS profiles load neither this overlay nor `dev`, so
+# they never clone or build it — the shared.bashrc loader skips silently there.
+[bootstrap.repos]
+"~/Projects/bash-glint" = { url = "git@github.com:solforged/bash-glint.git", ref = "main" }
+
+[bootstrap.hooks.post-tools]
+description = "Build and install bash-glint Readline builtin from ~/Projects/bash-glint"
+run = '''
+if [ -d "$HOME/Projects/bash-glint" ]; then
+  mise exec -- "$HOME/Projects/bash-glint/scripts/install.sh"
+fi
+'''
