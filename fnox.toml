@@ -34,6 +34,11 @@
 
 default_provider = "fleet"
 if_missing = "ignore"
+env = "exec"
+
+[mcp]
+# Keep NAS/Vaultwarden infrastructure secrets out of agent MCP sessions.
+secrets = []
 
 [providers.fleet]
 type = "age"

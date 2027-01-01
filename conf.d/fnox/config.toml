@@ -1,6 +1,11 @@
 # Global fnox configuration (~/.config/fnox/config.toml).
 # Defines default secret providers available to project-level `fnox.toml` files.
 # Uses Vaultwarden/Bitwarden via `rbw` (fast Rust background agent + pinentry, read-only).
+# Keep global secrets out of interactive shells (`env = "exec"`); project-level
+# `fnox.toml` files (default `env = true`) still load their own secrets normally.
+
+env = "exec"
+redact_exec = true
 
 [providers.bw]
 type = "bitwarden"
