@@ -20,6 +20,7 @@ FNOX_AGE_KEY_FILE = "/etc/mise/fnox-age.txt"
 "apt:nvme-cli" = { version = "latest", os = ["linux"] }
 "apt:pciutils" = { version = "latest", os = ["linux"] }
 "apt:rasdaemon" = { version = "latest", os = ["linux"] }
+"apt:tpm2-tools" = { version = "latest", os = ["linux"] }
 "apt:vainfo" = { version = "latest", os = ["linux"] }
 
 # Grant group `media` (GID 2000) rw ACL on DRM render nodes so Jellyfin and Immich

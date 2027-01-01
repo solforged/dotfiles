@@ -23,6 +23,7 @@ services:
       IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
     volumes:
       - ${IMMICH_UPLOAD_LOCATION}:/data
+      - /tank/apps/cache/immich:/cache
       - /etc/localtime:/etc/localtime:ro
     depends_on:
       immich-redis:
@@ -40,7 +41,7 @@ services:
       - /tank/apps/cache/immich-ml:/cache
 
   immich-redis:
-    image: docker.io/valkey/valkey:8-alpine
+    image: docker.io/valkey/valkey:9
     container_name: nas-immich-redis
     restart: unless-stopped
     healthcheck:
@@ -50,7 +51,7 @@ services:
       retries: 5
 
   immich-postgres:
-    image: ghcr.io/immich-app/postgres:16-vectorchord0.4.3-pgvectors0.2.0
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     container_name: nas-immich-postgres
     restart: unless-stopped
     shm_size: 128mb
@@ -60,6 +61,7 @@ services:
       POSTGRES_USER: immich
       POSTGRES_DB: immich
       POSTGRES_INITDB_ARGS: "--data-checksums"
+      DB_STORAGE_TYPE: HDD
     volumes:
       - /tank/apps/postgres/immich:/var/lib/postgresql/data
     healthcheck:

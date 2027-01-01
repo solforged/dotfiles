@@ -22,8 +22,8 @@ os = ["linux"]
 
 [bootstrap.files."/opt/nas/photos/.env"]
 content = """
-# Pin Immich to a specific minor/patch release (verify current NixOS version before cutover)
-IMMICH_VERSION=v2.5
+# Pin Immich to a specific release (matches live nineveh version before upgrading)
+IMMICH_VERSION=v4.0.1
 IMMICH_UPLOAD_LOCATION=/tank/photos
 IMMICH_DB_PASSWORD={{ secret(name="immich_db_password") }}
 """
