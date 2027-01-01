@@ -23,6 +23,7 @@ services:
       TZ: America/Los_Angeles
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "false"
+      TS_DEBUG_FIREWALL_MODE: nftables
       TS_AUTHKEY: ${TS_QBIT_AUTHKEY}
       TS_HOSTNAME: nineveh-qbit
       TS_EXTRA_ARGS: "--exit-node=auto:any --exit-node-allow-lan-access=false --advertise-tags=tag:nas"
