@@ -1,15 +1,40 @@
 # Host-specific overrides for `amarna` (primary Omarchy workstation).
-# Activate alongside the omarchy profile via:
-#   mise -E omarchy,amarna bootstrap --save-env
+# Activate alongside the omarchy and NAS client layers via:
+#   mise -E omarchy,amarna,nas-client,nas-client-linux bootstrap --save-env
 #
-# Add sibling host files in this directory as your fleet grows:
-#   conf.d/hosts/mise.mac-studio.toml
-#   conf.d/hosts/mise.nas.toml
-#   conf.d/hosts/mise.<laptop-name>.toml
+# Native Omarchy one-time setup on this host (not duplicated here):
+#   omarchy security fingerprint
+#   omarchy security ssh agent
+#   omarchy models use muse-glimmer-1.5-30b-llamacpp-cuda-x86
+#
+# Nineveh SMB automounts (/mnt/nineveh/{data,media}) are owned by
+# conf.d/nas-client/mise.nas-client-linux.toml.
 
 [env]
 WORKSTATION_HOST = "amarna"
 
-[bootstrap.packages]
-# Required for systemd CIFS automounts when `nas-client` is enabled on Omarchy
-"pacman:cifs-utils" = { version = "latest", os = ["linux"] }
+[dotfiles]
+"~/.config/wireplumber/wireplumber.conf.d/51-razer-leviathan-v2-x-soft-mixer.conf" = { source = "razer-leviathan-v2-x-soft-mixer.conf", mode = "symlink" }
+
+# WebHID access for Keychron Q6 Max (3434:*); sorted before 73-seat-late.rules
+# so TAG+="uaccess" grants the active desktop session ACL.
+[bootstrap.files."/etc/udev/rules.d/62-keychron-q6-max.rules"]
+content = """
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+# Pin Razer Leviathan V2 X (1532:054a) ALSA hardware PCM controls to 100%
+# unmuted after 90-alsa-restore.rules runs so PipeWire's soft-mixer owns
+# full-range volume.
+[bootstrap.files."/etc/udev/rules.d/99-razer-leviathan-v2-x.rules"]
+content = """
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="054a", RUN+="/usr/bin/amixer -c %n -q set PCM,0 100%% unmute", RUN+="/usr/bin/amixer -c %n -q set PCM,1 100%%"
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]

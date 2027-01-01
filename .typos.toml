@@ -3,6 +3,10 @@
 # Navidrome environment variables (`ND_*`)
 extend-ignore-re = ["\\bND_[A-Z0-9_]+\\b"]
 
+[default.extend-identifiers]
+# Linux EDAC sysfs counter for uncorrected ECC errors
+ue_count = "ue_count"
+
 [default.extend-words]
 omarchy = "omarchy"
 amarna = "amarna"
