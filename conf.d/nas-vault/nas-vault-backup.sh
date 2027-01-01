@@ -121,9 +121,15 @@ tmp_local=""
 tmp_sync=""
 
 cleanup() {
+  local rc=$?
   rm -rf -- "${stage_dir}"
-  [[ -n "${tmp_local}" ]] && rm -f -- "${tmp_local}"
-  [[ -n "${tmp_sync}" ]] && rm -f -- "${tmp_sync}"
+  if [[ -n "${tmp_local}" ]]; then
+    rm -f -- "${tmp_local}"
+  fi
+  if [[ -n "${tmp_sync}" ]]; then
+    rm -f -- "${tmp_sync}"
+  fi
+  return "${rc}"
 }
 trap cleanup EXIT
 
