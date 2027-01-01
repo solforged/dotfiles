@@ -1,0 +1,6 @@
+# macOS overlay for conf.d/tern (Application Support paths & bundled CLI PATH).
+
+[dotfiles]
+"~/Library/Application Support/Tern/settings.json/dotfiles" = { source = "settings.json", merge = true }
+"~/Library/Application Support/Tern/themes" = { source = "themes", mode = "symlink-each" }
+"~/.config/bash/env.d/05-tern.bash" = { source = "env-macos.bash", mode = "symlink" }

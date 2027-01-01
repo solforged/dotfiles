@@ -1,0 +1,10 @@
+{
+  "auto_update": true,
+  "crash_reports": false,
+  "keybinds": {
+    "alt+h": "focus_pane:left",
+    "alt+j": "focus_pane:down",
+    "alt+k": "focus_pane:up",
+    "alt+l": "focus_pane:right"
+  }
+}

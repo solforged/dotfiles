@@ -1,0 +1,5 @@
+# Linux / Omarchy overlay for conf.d/tern (XDG config paths).
+
+[dotfiles]
+"~/.config/tern/settings.json/dotfiles" = { source = "settings.json", merge = true }
+"~/.config/tern/themes" = { source = "themes", mode = "symlink-each" }
