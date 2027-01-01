@@ -19,6 +19,15 @@
 #   TS_QBIT_AUTHKEY             Tailscale auth key or OAuth secret for ts-qbit sidecar
 #   SONARR_API_KEY              Sonarr API key for daily Recyclarr TRaSH sync
 #   RADARR_API_KEY              Radarr API key for daily Recyclarr TRaSH sync
+#   VAULTWARDEN_ADMIN_TOKEN     Argon2id-hashed Vaultwarden /admin token
+#   VAULTWARDEN_SMTP_HOST       SMTP relay hostname for Vaultwarden
+#   VAULTWARDEN_SMTP_PORT       SMTP relay port (e.g. 587 or 465)
+#   VAULTWARDEN_SMTP_SECURITY   SMTP TLS mode (starttls, force_tls, or off)
+#   VAULTWARDEN_SMTP_FROM       Sender email address for Vaultwarden
+#   VAULTWARDEN_SMTP_USERNAME   SMTP relay username for Vaultwarden
+#   VAULTWARDEN_SMTP_PASSWORD   SMTP relay password or app password
+#   VAULTWARDEN_PUSH_INSTALLATION_ID   Bitwarden Push Relay Installation ID
+#   VAULTWARDEN_PUSH_INSTALLATION_KEY  Bitwarden Push Relay Installation Key
 #
 # Optional NAS secrets:
 #   NAS_SSH_AUTHORIZED_KEYS     Newline-separated SSH public keys for `sol` (if kept encrypted)

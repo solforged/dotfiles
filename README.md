@@ -76,6 +76,7 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 | `conf.d/nas-media/` | `nas-media` | Docker Compose media stack: Jellyfin (VA-API), Audiobookshelf, Kavita, Navidrome, and Syncthing (`network_mode: host`) |
 | `conf.d/nas-photos/` | `nas-photos` | Docker Compose Immich stack (pinned minor release, `vectorchord` Postgres + Valkey, VA-API) + nightly `zstd` `pg_dumpall` timer |
 | `conf.d/nas-downloads/` | `nas-downloads` | Docker Compose downloads & `*arr` stack: `ts-qbit` Tailscale+Mullvad sidecar with kernel `iptables` UID 2000 kill-switch, qBittorrent, Prowlarr, Sonarr, Radarr, Bazarr, Lidarr, Seerr, and daily Recyclarr TRaSH sync |
+| `conf.d/nas-vault/` | `nas-vault` | Docker Compose Vaultwarden password manager stack (non-root `2010:2010`, tailnet-only `svc:vault`, external SMTP, Bitwarden Push Relay) + nightly `age`-encrypted SQLite/state backups mirrored to Syncthing |
 | `conf.d/nas-client/` | `nas-client` + `nas-client-linux` | Workstation NAS integration: `[bootstrap.remote.hosts.nineveh]`, macOS/Linux `nas:*` tasks, and Linux systemd CIFS automounts (`/mnt/nineveh/{data,media}`) |
 | `conf.d/hosts/` | `<hostname>` | Optional per-host overrides (e.g. `mise.amarna.toml`, `mise.nineveh.toml`) |
 
@@ -88,7 +89,7 @@ Presets are defined in `miserc.toml`:
 ```toml
 [env_sets]
 nas        = ["nas"]
-nineveh    = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nineveh"]
+nineveh    = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nas-vault", "nineveh"]
 omarchy    = ["omarchy", "dev", "ghostty", "tern", "tern-linux", "cursor", "cursor-linux", "agents", "vale", "media"]
 macos      = ["darwin", "dev", "orbstack", "ghostty", "tern", "tern-macos", "cursor", "cursor-macos", "agents", "vale", "media"]
 macos-lite = ["darwin", "dev", "ghostty", "tern", "tern-macos"]

@@ -1,0 +1,203 @@
+# Vaultwarden password manager stack for nineveh (tailnet-only via svc:vault).
+# Runs non-root (2010:2010), stores SQLite state on /tank/apps/state/vaultwarden,
+# enables household invites, Emergency Access, external SMTP, and Bitwarden Push
+# Relay, and encrypts nightly verified backups with post-quantum age (mirrored to
+# /tank/data/Sync/Backups/vaultwarden for Syncthing replication).
+
+[bootstrap.secrets.vaultwarden_admin_token]
+env = "VAULTWARDEN_ADMIN_TOKEN"
+fnox = "VAULTWARDEN_ADMIN_TOKEN"
+description = "Argon2id-hashed Vaultwarden /admin token (generate via `vaultwarden hash` or `argon2`)"
+
+[bootstrap.secrets.vaultwarden_smtp_host]
+env = "VAULTWARDEN_SMTP_HOST"
+fnox = "VAULTWARDEN_SMTP_HOST"
+description = "SMTP relay hostname for Vaultwarden invites, Emergency Access, and alerts"
+
+[bootstrap.secrets.vaultwarden_smtp_port]
+env = "VAULTWARDEN_SMTP_PORT"
+fnox = "VAULTWARDEN_SMTP_PORT"
+description = "SMTP relay port (e.g. 587 for starttls or 465 for force_tls)"
+
+[bootstrap.secrets.vaultwarden_smtp_security]
+env = "VAULTWARDEN_SMTP_SECURITY"
+fnox = "VAULTWARDEN_SMTP_SECURITY"
+description = "SMTP TLS mode for Vaultwarden (starttls, force_tls, or off)"
+
+[bootstrap.secrets.vaultwarden_smtp_from]
+env = "VAULTWARDEN_SMTP_FROM"
+fnox = "VAULTWARDEN_SMTP_FROM"
+description = "Sender email address for Vaultwarden notifications"
+
+[bootstrap.secrets.vaultwarden_smtp_username]
+env = "VAULTWARDEN_SMTP_USERNAME"
+fnox = "VAULTWARDEN_SMTP_USERNAME"
+description = "SMTP relay username for Vaultwarden"
+
+[bootstrap.secrets.vaultwarden_smtp_password]
+env = "VAULTWARDEN_SMTP_PASSWORD"
+fnox = "VAULTWARDEN_SMTP_PASSWORD"
+description = "SMTP relay password or app password for Vaultwarden"
+
+[bootstrap.secrets.vaultwarden_push_installation_id]
+env = "VAULTWARDEN_PUSH_INSTALLATION_ID"
+fnox = "VAULTWARDEN_PUSH_INSTALLATION_ID"
+description = "Bitwarden Push Relay Installation ID (free from bitwarden.com/host)"
+
+[bootstrap.secrets.vaultwarden_push_installation_key]
+env = "VAULTWARDEN_PUSH_INSTALLATION_KEY"
+fnox = "VAULTWARDEN_PUSH_INSTALLATION_KEY"
+description = "Bitwarden Push Relay Installation Key (free from bitwarden.com/host)"
+
+[bootstrap.groups.vaultwarden]
+gid = 2010
+system = true
+
+[bootstrap.users.vaultwarden]
+uid = 2010
+group = "vaultwarden"
+system = true
+shell = "/usr/sbin/nologin"
+create_home = false
+comment = "Dedicated non-root Vaultwarden service account"
+
+[bootstrap.packages]
+"apt:sqlite3" = { version = "latest", os = ["linux"] }
+
+[bootstrap.directories."/opt/nas/vault"]
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/opt/nas/vault/compose.yaml"]
+source = "compose.yaml"
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+# Single-quote secrets so Docker Compose preserves `$argon2id$...` literally
+# without variable interpolation (avoid literal single quotes in SMTP passwords).
+[bootstrap.files."/opt/nas/vault/.env"]
+content = """
+VAULTWARDEN_VERSION=1.38.0
+TAILNET_DOMAIN={{ secret(name="tailnet_domain") }}
+VAULTWARDEN_ADMIN_TOKEN='{{ secret(name="vaultwarden_admin_token") }}'
+VAULTWARDEN_SMTP_HOST='{{ secret(name="vaultwarden_smtp_host") }}'
+VAULTWARDEN_SMTP_PORT='{{ secret(name="vaultwarden_smtp_port") }}'
+VAULTWARDEN_SMTP_SECURITY='{{ secret(name="vaultwarden_smtp_security") }}'
+VAULTWARDEN_SMTP_FROM='{{ secret(name="vaultwarden_smtp_from") }}'
+VAULTWARDEN_SMTP_USERNAME='{{ secret(name="vaultwarden_smtp_username") }}'
+VAULTWARDEN_SMTP_PASSWORD='{{ secret(name="vaultwarden_smtp_password") }}'
+VAULTWARDEN_PUSH_INSTALLATION_ID='{{ secret(name="vaultwarden_push_installation_id") }}'
+VAULTWARDEN_PUSH_INSTALLATION_KEY='{{ secret(name="vaultwarden_push_installation_key") }}'
+"""
+template = true
+owner = "root"
+group = "root"
+mode = "0600"
+os = ["linux"]
+
+[bootstrap.files."/etc/tmpfiles.d/nas-vault.conf"]
+content = """
+# Vaultwarden state and encrypted backup paths on ZFS pool `tank`.
+d /tank/apps/state/vaultwarden 0700 vaultwarden vaultwarden -
+d /tank/backups/vaultwarden 0750 root root -
+d /tank/data/Sync/Backups 0755 sol sol -
+d /tank/data/Sync/Backups/vaultwarden 0750 sol sol -
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-vault-dataset.service"]
+content = """
+[Unit]
+Description=Ensure tank/backups/vaultwarden ZFS dataset and Vaultwarden directories exist
+After=zfs-mount.service
+Before=sanoid.service nas-vault-backup.service
+RequiresMountsFor=/tank/apps/state /tank/backups
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -ec 'zfs list -H -o name tank/backups/vaultwarden >/dev/null 2>&1 || zfs create -p tank/backups/vaultwarden; install -d -m 0700 -o vaultwarden -g vaultwarden /tank/apps/state/vaultwarden; install -d -m 0750 -o root -g root /tank/backups/vaultwarden; if [ -d /tank/data/Sync ]; then install -d -m 0755 -o sol -g sol /tank/data/Sync/Backups; install -d -m 0750 -o sol -g sol /tank/data/Sync/Backups/vaultwarden; fi'
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/usr/local/lib/nas/nas-vault-backup.sh"]
+source = "nas-vault-backup.sh"
+owner = "root"
+group = "root"
+mode = "0755"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-vault-backup.service"]
+content = """
+[Unit]
+Description=Nightly age-encrypted SQLite and state backup for Vaultwarden
+After=docker.service zfs-mount.service nas-vault-dataset.service
+Requires=nas-vault-dataset.service
+RequiresMountsFor=/tank/apps/state /tank/backups/vaultwarden
+OnFailure=nas-alert@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nas/nas-vault-backup.sh
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/systemd/system/nas-vault-backup.timer"]
+content = """
+[Unit]
+Description=Run Vaultwarden encrypted backup nightly at 03:45
+
+[Timer]
+OnCalendar=*-*-* 03:45:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
+[bootstrap.files."/etc/nas/tailscale-services.d/40-nas-vault.tsv"]
+content = """
+# service\thttps_port\tbackend_target
+vault\t443\thttp://127.0.0.1:8222
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["tailscale-services-sync.service"]
+os = ["linux"]
+
+[bootstrap.services."nas-vault-dataset.service"]
+state = "running"
+enabled = true
+
+[bootstrap.services."nas-vault-backup.timer"]
+state = "running"
+enabled = true
+
+[bootstrap.compose.nas-vault]
+project_dir = "/opt/nas/vault"
+files = ["compose.yaml"]
+env_files = [".env"]
+project_name = "nas-vault"
+sudo = true
+depends_on = ["package:apt:docker.io", "service:docker", "service:nas-vault-dataset.service"]

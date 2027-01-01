@@ -22,7 +22,7 @@ auto_env = false
 nas = ["nas"]
 
 # Full Ubuntu NAS server profile (nineveh: host infra + Docker Compose stacks)
-nineveh = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nineveh"]
+nineveh = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nas-vault", "nineveh"]
 
 # Omarchy Arch Linux desktop workstation (amarna & future Omarchy boxes)
 omarchy = ["omarchy", "dev", "ghostty", "tern", "tern-linux", "cursor", "cursor-linux", "agents", "vale", "media"]
