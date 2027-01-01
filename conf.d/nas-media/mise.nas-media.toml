@@ -53,4 +53,4 @@ files = ["compose.yaml"]
 env_files = [".env"]
 project_name = "nas-media"
 sudo = true
-depends_on = ["package:apt:docker.io", "service:docker"]
+depends_on = ["package:apt:docker.io", "service:docker", "service:nas-docker-networks.service"]

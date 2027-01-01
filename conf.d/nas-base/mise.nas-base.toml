@@ -401,6 +401,26 @@ group = "root"
 mode = "0755"
 os = ["linux"]
 
+[bootstrap.files."/etc/systemd/system/nas-docker-networks.service"]
+content = """
+[Unit]
+Description=Ensure shared internal Docker networks exist for NAS Compose stacks
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'docker network inspect nas-internal >/dev/null 2>&1 || docker network create --internal nas-internal'
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+
 [bootstrap.files."/etc/systemd/system/nas-alert@.service"]
 content = """
 [Unit]
@@ -676,6 +696,10 @@ action = "allow"
 # Host services & standalone ntfy Compose project
 # ------------------------------------------------------------------------------
 [bootstrap.services.docker]
+state = "running"
+enabled = true
+
+[bootstrap.services."nas-docker-networks.service"]
 state = "running"
 enabled = true
 

@@ -83,7 +83,7 @@ OnFailure=nas-alert@%n.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/docker compose --project-name nas-downloads --project-directory /opt/nas/downloads run --rm recyclarr sync
+ExecStart=/usr/bin/docker compose --project-name nas-downloads --project-directory /opt/nas/downloads run --rm recyclarr recyclarr sync
 """
 owner = "root"
 group = "root"
@@ -135,4 +135,4 @@ files = ["compose.yaml"]
 env_files = [".env"]
 project_name = "nas-downloads"
 sudo = true
-depends_on = ["package:apt:docker.io", "service:docker"]
+depends_on = ["package:apt:docker.io", "service:docker", "service:nas-docker-networks.service"]

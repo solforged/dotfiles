@@ -38,6 +38,7 @@ os = ["linux"]
 content = """
 [Service]
 Environment="FNOX_AGE_KEY_FILE=/etc/mise/fnox-age.txt"
+Environment="MISE_CONFIG_DIR=/var/lib/mise/bootstrap-pull/checkout"
 """
 owner = "root"
 group = "root"

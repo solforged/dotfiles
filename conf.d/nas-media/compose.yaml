@@ -7,6 +7,9 @@ services:
     container_name: nas-jellyfin
     restart: unless-stopped
     user: "2000:2000"
+    networks:
+      - default
+      - nas-internal
     ports:
       - "127.0.0.1:8096:8096"
     devices:
@@ -128,3 +131,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+
+networks:
+  nas-internal:
+    external: true

@@ -28,7 +28,9 @@ services:
       TS_DEBUG_FIREWALL_MODE: nftables
       TS_AUTHKEY: ${TS_QBIT_AUTHKEY}
       TS_HOSTNAME: nineveh-qbit
-      TS_EXTRA_ARGS: "--exit-node=auto:any --exit-node-allow-lan-access=false --advertise-tags=tag:nas"
+      # Allow local Docker bridge replies (127.0.0.1:8080 & *arr -> ts-qbit:8080);
+      # ts-qbit-entrypoint.sh still drops all new UID 2000 connections off tailscale0.
+      TS_EXTRA_ARGS: "--exit-node=auto:any --exit-node-allow-lan-access=true --advertise-tags=tag:nas"
     volumes:
       - /tank/apps/state/ts-qbit:/var/lib/tailscale
       - /opt/nas/downloads/ts-qbit-entrypoint.sh:/opt/ts-qbit-entrypoint.sh:ro
@@ -172,10 +174,11 @@ services:
     container_name: nas-seerr
     restart: unless-stopped
     user: "2000:2000"
+    networks:
+      - default
+      - nas-internal
     ports:
       - "127.0.0.1:5055:5055"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     environment:
       TZ: America/Los_Angeles
       PORT: "5055"
@@ -189,7 +192,7 @@ services:
       start_period: 30s
 
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:7
+    image: ghcr.io/recyclarr/recyclarr:9
     container_name: nas-recyclarr
     profiles:
       - manual
@@ -200,3 +203,7 @@ services:
       - /tank/apps/state/recyclarr:/config
       - /opt/nas/downloads/recyclarr/recyclarr.yml:/config/recyclarr.yml:ro
       - /opt/nas/downloads/recyclarr/secrets.yml:/config/secrets.yml:ro
+
+networks:
+  nas-internal:
+    external: true
