@@ -7,10 +7,16 @@
 # - To make Ghostty your default terminal on a fresh Omarchy box, run:
 #     omarchy install terminal ghostty
 
+[tools]
+# Official standalone Bitwarden CLI (`bw`) via aqua; Arch's `bitwarden-cli` depends on
+# Node 22 LTS, which conflicts with `nodejs` (required by cursor-bin, playwright-cli, yt-dlp).
+bitwarden = "latest"
+
 [bootstrap.packages]
-# Extra Arch / AUR packages beyond stock Omarchy
-"pacman:bitwarden" = { version = "latest", os = ["linux"] }
-"pacman:bitwarden-cli" = { version = "latest", os = ["linux"] }
+# Extra Arch / AUR packages beyond stock Omarchy.
+# Use AUR `bitwarden-bin` (official GitHub release .deb) because Arch `extra/bitwarden`
+# lags behind Vaultwarden's minimum client version requirement.
+"aur:bitwarden-bin" = { version = "latest", os = ["linux"] }
 "pacman:rbw" = { version = "latest", os = ["linux"] }
 
 [dotfiles]
