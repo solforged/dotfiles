@@ -21,8 +21,6 @@ login_shell = "/opt/homebrew/bin/bash"
 
 # Core macOS GUI applications, Bitwarden/Vaultwarden CLI tooling, & fonts
 "brew:bitwarden-cli" = { version = "latest", os = ["macos"] }
-"brew:pinentry-mac" = { version = "latest", os = ["macos"] }
-"brew:rbw" = { version = "latest", os = ["macos"] }
 "brew-cask:bitwarden" = { version = "latest", os = ["macos"] }
 "brew-cask:brave-browser" = { version = "latest", os = ["macos"] }
 "brew-cask:tinycast" = { version = "latest", os = ["macos"] }

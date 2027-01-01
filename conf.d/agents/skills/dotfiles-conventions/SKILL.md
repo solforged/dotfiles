@@ -12,5 +12,5 @@ description: >
 - Always-on modules (`bash`, `git`, `neovim`, `tui`) use `mise.toml` plus optional OS overlays (`mise.omarchy.toml`, `mise.macos.toml`, `mise.nas.toml`).
 - Toggleable modules (`dev`, `ghostty`, `cursor`, `agents`, `media`, `omarchy`, `macos`) use `mise.<module>.toml` and are composed in `miserc.toml` `[env_sets]` or overridden per machine in `miserc.local.toml`.
 - Host-specific tweaks belong in `conf.d/hosts/mise.<hostname>.toml`.
-- Never commit secrets or `*.local.toml` files; use interactive `[vars]` (`--prompt-vars`) or `fnox` (`age` / Bitwarden `rbw`).
+- Never commit secrets or `*.local.toml` files; use interactive `[vars]` (`--prompt-vars`) or `fnox` (`age` / Bitwarden `bw`).
 - Validate every change with `mise run lint` and `mise run check` before applying.

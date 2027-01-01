@@ -17,7 +17,6 @@ bitwarden = "latest"
 # Use AUR `bitwarden-bin` (official GitHub release .deb) because Arch `extra/bitwarden`
 # lags behind Vaultwarden's minimum client version requirement.
 "aur:bitwarden-bin" = { version = "latest", os = ["linux"] }
-"pacman:rbw" = { version = "latest", os = ["linux"] }
 
 [dotfiles]
 # Hyprland user overrides (loaded after require("default.hypr.omarchy") in hyprland.lua)

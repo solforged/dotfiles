@@ -1,5 +1,5 @@
 # Always-on fnox secrets manager module (installed via Sigstore-verified packslip backend).
-# Bridges Vaultwarden/Bitwarden (`rbw`) and multi-recipient age-encrypted configs (`fnox.toml`) into mise & Bash.
+# Bridges Vaultwarden/Bitwarden (`bw`) and multi-recipient age-encrypted configs (`fnox.toml`) into mise & Bash.
 
 [tools]
 age = "latest"

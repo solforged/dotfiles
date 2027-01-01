@@ -55,7 +55,7 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 | Module | What it owns |
 |---|---|
 | `conf.d/bash/` | Cross-platform Bash, `[env]`, `[shell_alias]`, Starship, Atuin (local-only), `fnox` activation, Readline `inputrc` |
-| `conf.d/fnox/` | jdx `fnox` secrets manager (`packslip:`) + global Vaultwarden/Bitwarden (`rbw`) provider scaffold (`~/.config/fnox/config.toml`) |
+| `conf.d/fnox/` | jdx `fnox` secrets manager (`packslip:`) + global Vaultwarden/Bitwarden (`bw`) provider scaffold (`~/.config/fnox/config.toml`) |
 | `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, Bitwarden SSH signing), native Git 2.54+ global commit-style soft-warn hook (`committed` + 50/72 & 1–2 paragraph bias), global `hk` (`packslip:`) hook shim + `~/.config/hk/config.pkl`, `gitleaks`, global ignore, Bitwarden SSH agent + `nineveh-breakglass` config |
 | `conf.d/neovim/` | LazyVim base (leaves `theme.lua` to Omarchy on Linux; sets Tokyo Night on macOS & NAS) |
 | `conf.d/tui/` | Mise-first CLI/TUI tools & linters (`ripgrep`, `fd`, `bat`, `eza`, `jq`, `gh`, `jj`, `starship`, `zoxide`, `fzf`, `delta`, `lazygit`, `yazi`, `btop`, `atuin`, `navi`, `tealdeer`, `moor` pager via OS overlays, `shellcheck`, `shfmt`, `taplo`, `stylua`, `actionlint`, `typos`) and curated cheatsheets |
@@ -70,8 +70,8 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 | `conf.d/cursor/` | `cursor` + `cursor-{linux,macos}` | Cursor cask (macOS), shared `keybindings.json`, non-destructive `settings.json` partial merge, and CLI `cli-config.json` attribution merge |
 | `conf.d/agents/` | Agent CLIs (`claude`, `codex`, `gemini`, `grok`, `opencode`, `pi`), `vale` + `LLMTics` prose rules, canonical `~/.agents/AGENTS.md` (+ macOS harness links), individual custom skills (`symlink-each`), cross-harness hooks/statusline (`agent-vale-post-edit`, `agent-diff-budget-stop`, `agent-statusline`), Antigravity (`agy`) + Claude Code merges, and `mise` + `fnox` MCP servers |
 | `conf.d/media/` | `media` | Personal desktop & media tools (`obsidian`, `signal`, `calibre`, `beets`, `yt-dlp`, `ffmpeg`, `flac`, `deno`), OS-templated `beets` config, `yt-dlp` defaults, and `navi` media cheatsheet |
-| `conf.d/omarchy/` | `omarchy` | Hyprland user overrides (excluding `monitors.lua`, Bitwarden hotkey & autostart), `shell.json` partial merge, `uwsm/env.d/` (`SSH_AUTH_SOCK`), Bitwarden CLI (`bw` via `mise`) & extra Arch/AUR packages (`bitwarden-bin`, `rbw`) |
-| `conf.d/macos/` | `macos` | Xcode CLT, Homebrew Bash + completions + `bash-preexec`, Bitwarden GUI/CLIs (`bitwarden`, `bitwarden-cli`, `rbw`, `pinentry-mac`), LaunchAgent `SSH_AUTH_SOCK`, Brave, Tinycast, JetBrainsMono Nerd Font, declarative `[bootstrap.settings.macos]` |
+| `conf.d/omarchy/` | `omarchy` | Hyprland user overrides (excluding `monitors.lua`, Bitwarden hotkey & autostart), `shell.json` partial merge, `uwsm/env.d/` & `environment.d/` (`SSH_AUTH_SOCK`), Bitwarden CLI (`bw` via `mise`) & AUR desktop (`bitwarden-bin`) |
+| `conf.d/macos/` | `macos` | Xcode CLT, Homebrew Bash + completions + `bash-preexec`, Bitwarden GUI/CLI (`bitwarden`, `bitwarden-cli`), LaunchAgent `SSH_AUTH_SOCK`, Brave, Tinycast, JetBrainsMono Nerd Font, declarative `[bootstrap.settings.macos]` |
 | `conf.d/nas-base/` | `nas-base` | Ubuntu NAS host infra: OpenZFS/Sanoid, Samba (`data`/`media`/`ha-backups` + `fnox` password sync), hardened SSH, strict tailnet-only `nftables` firewall, `tailscale-services-sync` (`svc:*`), standalone `ntfy`, hardware/unit/reboot/Compose alerts, `unattended-upgrades` |
 | `conf.d/nas-media/` | `nas-media` | Docker Compose media stack: Jellyfin (VA-API), Audiobookshelf, Kavita, Navidrome, and Syncthing (`network_mode: host`) |
 | `conf.d/nas-photos/` | `nas-photos` | Docker Compose Immich stack (pinned minor release, `vectorchord` Postgres + Valkey, VA-API) + nightly `zstd` `pg_dumpall` timer |
