@@ -41,8 +41,9 @@ show_status_bar = true
 preferred_view_style = "list"
 
 [bootstrap.settings.macos.keyboard]
-key_repeat = 2
-initial_key_repeat = 15
+# Matches Omarchy Hyprland (~66.7 keys/sec is macOS's native 15ms max; 12 * 15ms = 180ms delay)
+key_repeat = 1
+initial_key_repeat = 12
 press_and_hold = false
 
 [bootstrap.settings.macos.trackpad]
