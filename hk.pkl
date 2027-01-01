@@ -8,12 +8,12 @@ local linters = new Mapping {
   ["newlines"] = Builtins.newlines
 
   ["shellcheck"] {
-    glob = List("*.sh", "**/*.sh", "**/*.bashrc", "**/*.bash_profile", "conf.d/git/hooks/*")
+    glob = List("*.sh", "**/*.sh", "**/*.bash", "**/*.bashrc", "**/*.bash_profile", "conf.d/git/hooks/*")
     check = "shellcheck -e SC1090,SC1091 {{files}}"
   }
 
   ["shfmt"] {
-    glob = List("*.sh", "**/*.sh", "**/*.bashrc", "**/*.bash_profile", "conf.d/git/hooks/*")
+    glob = List("*.sh", "**/*.sh", "**/*.bash", "**/*.bashrc", "**/*.bash_profile", "conf.d/git/hooks/*")
     check = "shfmt -d -i 2 -ci {{files}}"
     fix = "shfmt -w -i 2 -ci {{files}}"
   }

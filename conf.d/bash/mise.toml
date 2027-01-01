@@ -10,20 +10,11 @@ RIPGREP_CONFIG_PATH = "{{ env.HOME }}/.config/ripgrep/ripgreprc"
 FZF_DEFAULT_OPTS = "--height 45% --layout=reverse --border --info=inline"
 # Note: BROWSER is intentionally NOT exported globally here so Omarchy's xdg-settings stays healthy.
 
-[shell_alias]
-ll = "eza -la --icons=auto --group-directories-first"
-lt = "eza --tree --level=2 --icons=auto"
-lg = "lazygit"
-n = "nvim"
-g = "git"
-gs = "git status -sb"
-gd = "git diff"
-b = "bat"
-mbs = "mise bootstrap"
-mup = "mise run update"
-
 [dotfiles]
 "~/.config/bash/shared.bashrc" = { source = "shared.bashrc", mode = "symlink" }
+"~/.config/bash/abbr.bash" = { source = "abbr.bash", mode = "symlink" }
+"~/.config/bash/abbreviations.bash" = { source = "abbreviations.bash", mode = "symlink" }
+"~/.config/bash/readline.bash" = { source = "readline.bash", mode = "symlink" }
 "~/.inputrc" = { source = "inputrc", mode = "symlink" }
 "~/.config/starship.toml" = { source = "starship.toml", mode = "symlink" }
 "~/.config/atuin/config.toml" = { source = "atuin.toml", mode = "symlink" }
