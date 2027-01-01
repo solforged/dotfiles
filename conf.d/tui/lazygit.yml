@@ -1,0 +1,12 @@
+gui:
+  nerdFontsVersion: "3"
+  showRandomTip: false
+  border: rounded
+git:
+  pagers:
+    - colorArg: always
+      pager: delta --dark --paging=never
+  autoFetch: true
+  autoRefresh: true
+os:
+  editPreset: nvim

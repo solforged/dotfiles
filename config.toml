@@ -1,0 +1,110 @@
+# Global mise configuration — repo root IS ~/.config/mise.
+# Modular configs live under conf.d/<module>/ with co-located dotfiles and OS overlays.
+# Machine-local overrides belong in gitignored config.local.toml or miserc.local.toml.
+
+[settings]
+# Safe defaults across both Omarchy and macOS (mirrors /etc/mise/conf.d/omarchy.toml)
+upgrade.auto_prune = false
+hook_env.cache_ttl = "5s"
+
+[settings.dotfiles]
+default_mode = "symlink"
+
+[settings.skills]
+# Expose mise's built-in version-accurate skill to coding agents
+builtin = true
+
+[settings.write_targets]
+# Keep ad-hoc `mise dot add` entries out of config.toml until sorted into a module
+dotfiles = "conf.d/local/mise.toml"
+
+# ------------------------------------------------------------------------------
+# Per-machine identity variables (answered once via `mise bootstrap --prompt-vars`
+# or `mise vars prompt`, saved locally under $MISE_STATE_DIR/vars.toml — never committed)
+# ------------------------------------------------------------------------------
+[vars.git_name]
+prompt = "Full name for Git commits"
+default = "Your Name"
+
+[vars.git_email]
+prompt = "Email address for Git commits"
+default = "you@example.com"
+
+[vars.git_signing_key]
+prompt = "1Password public SSH signing key (leave blank to disable commit signing)"
+default = ""
+
+# ------------------------------------------------------------------------------
+# Day-2 maintenance & validation tasks (`mise run <task>`)
+# ------------------------------------------------------------------------------
+[tasks.check]
+description = "Validate mise configs, active environments, and preview bootstrap dry-run"
+run = """
+set -euo pipefail
+echo "==> Active config files"
+mise config ls
+echo ""
+echo "==> Dotfiles status"
+mise dot status || true
+echo ""
+echo "==> Bootstrap dry-run"
+mise bootstrap --dry-run --force-dotfiles
+"""
+
+[tasks.plan]
+description = "Show resource-level bootstrap plan for this machine"
+run = "mise bootstrap plan"
+
+[tasks.status]
+description = "Show current state of bootstrap parts and dotfiles"
+run = """
+set -euo pipefail
+mise bootstrap status
+echo ""
+mise dot status
+"""
+
+[tasks.lint]
+description = "Validate TOML configs across all profiles and shellcheck shell scripts"
+run = """
+set -euo pipefail
+for env_name in omarchy macos macos-lite nas; do
+  echo "==> Checking profile: $env_name"
+  mise -E "$env_name" config ls >/dev/null
+done
+if command -v shellcheck >/dev/null 2>&1; then
+  echo "==> Running shellcheck"
+  shellcheck -s sh install.sh
+  shellcheck -s bash -e SC1090,SC1091 conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile
+else
+  echo "shellcheck not installed yet; skipping shell lint"
+fi
+"""
+
+[tasks.sync]
+description = "Pull latest dotfiles config and apply changes safely"
+run = "mise bootstrap --update"
+
+[tasks.update]
+description = "Update dotfiles, tools, and packages safely for the current OS"
+run = """
+set -euo pipefail
+if [ -d /usr/share/omarchy ]; then
+  echo "==> Omarchy detected: syncing dotfiles & tools (run 'omarchy update' for system/Arch packages)"
+  mise bootstrap --update --skip packages
+  echo "Tip: run 'omarchy update' to upgrade Arch/Omarchy packages and mise tools safely."
+else
+  echo "==> Updating dotfiles, packages, and tools"
+  mise bootstrap --update --upgrade
+fi
+"""
+
+[tasks.doctor]
+description = "Run mise doctor and print active profile info"
+run = """
+set -euo pipefail
+mise doctor
+echo ""
+echo "Active miserc.local.toml:"
+cat "${XDG_CONFIG_HOME:-$HOME/.config}/mise/miserc.local.toml" 2>/dev/null || echo "(not set — run mise -E <profile> bootstrap --save-env)"
+"""

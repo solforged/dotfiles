@@ -1,0 +1,14 @@
+# Always-on LazyVim-based Neovim module.
+# On Omarchy, ~/.config/nvim/lua/plugins/theme.lua is intentionally left unmanaged
+# so Omarchy's live theme switcher continues to drive Neovim's colorscheme.
+# On macOS and generic Linux (NAS), mise.macos.toml / mise.nas.toml deploy Tokyo Night.
+
+[tools]
+neovim = "latest"
+
+[dotfiles]
+"~/.config/nvim/init.lua" = { source = "init.lua", mode = "symlink" }
+"~/.config/nvim/lua/config/lazy.lua" = { source = "config/lazy.lua", mode = "symlink" }
+"~/.config/nvim/lua/config/options.lua" = { source = "config/options.lua", mode = "symlink" }
+"~/.config/nvim/lua/config/keymaps.lua" = { source = "config/keymaps.lua", mode = "symlink" }
+"~/.config/nvim/lua/config/autocmds.lua" = { source = "config/autocmds.lua", mode = "symlink" }

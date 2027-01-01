@@ -1,0 +1,3 @@
+-- Extra Omarchy autostart processes (loaded after default.hypr.omarchy).
+-- Example:
+-- o.launch_on_start("my-service")

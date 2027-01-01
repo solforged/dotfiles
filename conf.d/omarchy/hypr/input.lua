@@ -1,0 +1,14 @@
+-- Personal Omarchy Hyprland input overrides.
+-- Uncommented entries override Omarchy's defaults.
+--
+-- Example:
+-- hl.config({
+--   input = {
+--     repeat_rate = 40,
+--     repeat_delay = 250,
+--     touchpad = {
+--       natural_scroll = true,
+--       clickfinger_behavior = true,
+--     },
+--   },
+-- })

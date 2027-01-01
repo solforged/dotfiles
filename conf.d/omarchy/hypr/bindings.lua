@@ -1,0 +1,7 @@
+-- Personal Omarchy Hyprland keybinding overrides.
+-- Add bindings with o.bind, replace defaults with o.rebind, remove with hl.unbind.
+-- Inspect current bindings: `omarchy menu keybindings --print`
+--
+-- Examples:
+-- o.bind("SUPER + SHIFT + R", "SSH", "xdg-terminal-exec -e ssh nas")
+-- o.rebind("SUPER + SHIFT + F", "File manager", { launch = "flea" })

@@ -1,0 +1,19 @@
+# Cross-platform GNU Readline settings for Bash
+$include /etc/inputrc
+
+set completion-ignore-case on
+set completion-map-case on
+set show-all-if-ambiguous on
+set mark-symlinked-directories on
+set colored-stats on
+set visible-stats on
+set page-completions off
+set completion-query-items 200
+set skip-completed-text on
+set echo-control-characters off
+
+# Prefix-filtered history search with Up/Down arrows
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\e[C": forward-char
+"\e[D": backward-char

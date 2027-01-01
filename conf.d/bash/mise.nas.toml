@@ -1,0 +1,21 @@
+# Headless / generic Linux (e.g. NAS / homelab) Bash integration.
+
+[bootstrap.mise_shell_activate]
+bash = true
+
+[dotfiles]
+"~/.bashrc/dotfiles" = { block = '''
+# Interactive ergonomics for generic Linux / NAS hosts
+if [[ $- == *i* ]]; then
+  shopt -s histappend checkwinsize
+  HISTCONTROL=ignoreboth:erasedups
+  HISTSIZE=32768
+  HISTFILESIZE=32768
+  set +h
+
+  command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
+  command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
+  command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash 2>/dev/null || true)"
+  [[ -r "$HOME/.config/bash/shared.bashrc" ]] && source "$HOME/.config/bash/shared.bashrc"
+fi
+''' }

@@ -1,0 +1,12 @@
+# Toggleable Cursor editor module (cross-platform).
+# Settings merges live in mise.cursor-linux.toml and mise.cursor-macos.toml
+# because edit/merge entries target OS-specific paths.
+
+[bootstrap.packages]
+"brew-cask:cursor" = { version = "latest", os = ["macos"] }
+
+[dotfiles]
+"~/.config/Cursor/User/keybindings.json" = { source = "keybindings.json", mode = "symlink", variants = [
+  { os = "macos", target = "~/Library/Application Support/Cursor/User/keybindings.json" },
+  { os = "linux", target = "~/.config/Cursor/User/keybindings.json" },
+] }

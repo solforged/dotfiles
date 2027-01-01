@@ -1,0 +1,19 @@
+# macOS Bash integration (modern Homebrew Bash with Omarchy-style ergonomics).
+# Uses block edits on ~/.bash_profile and ~/.bashrc so `mise-shell-activate`
+# and third-party installers never dirty git-tracked symlinks.
+
+[bootstrap.mise_shell_activate]
+bash = true
+
+[dotfiles]
+"~/.config/bash/macos.bashrc" = { source = "macos.bashrc", mode = "symlink" }
+"~/.config/bash/macos.bash_profile" = { source = "macos.bash_profile", mode = "symlink" }
+
+"~/.bash_profile/dotfiles" = { block = '''
+[[ -r "$HOME/.config/bash/macos.bash_profile" ]] && source "$HOME/.config/bash/macos.bash_profile"
+''' }
+
+"~/.bashrc/dotfiles" = { block = '''
+[[ -r "$HOME/.config/bash/macos.bashrc" ]] && source "$HOME/.config/bash/macos.bashrc"
+[[ -r "$HOME/.config/bash/shared.bashrc" ]] && source "$HOME/.config/bash/shared.bashrc"
+''' }

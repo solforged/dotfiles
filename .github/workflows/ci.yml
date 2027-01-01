@@ -1,0 +1,66 @@
+name: Validate Dotfiles
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux:
+    name: Validate on Linux (omarchy & nas)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mise
+        uses: jdx/mise-action@v2
+        with:
+          install: false
+
+      - name: Validate config parsing across all profiles
+        env:
+          MISE_CONFIG_DIR: ${{ github.workspace }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          for env_name in omarchy "omarchy,amarna" macos macos-lite nas; do
+            echo "==> mise -E $env_name config ls"
+            mise -C /tmp -E "$env_name" config ls
+          done
+
+      - name: Dry-run bootstrap (omarchy & nas)
+        env:
+          MISE_CONFIG_DIR: ${{ github.workspace }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          echo "==> Dry-run: omarchy,amarna"
+          mise -C /tmp -E omarchy,amarna bootstrap --dry-run --force-dotfiles --skip tools
+          echo "==> Dry-run: nas"
+          mise -C /tmp -E nas bootstrap --dry-run --force-dotfiles --skip tools
+
+      - name: Lint shell scripts
+        run: |
+          sh -n install.sh
+          bash -n conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile
+          shellcheck -s sh install.sh
+          shellcheck -s bash -e SC1090,SC1091 conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile
+
+  macos:
+    name: Validate on macOS (macos & macos-lite)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mise
+        uses: jdx/mise-action@v2
+        with:
+          install: false
+
+      - name: Dry-run bootstrap (macos & macos-lite)
+        env:
+          MISE_CONFIG_DIR: ${{ github.workspace }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          echo "==> Dry-run: macos (dotfiles, shell, defaults, user)"
+          mise -C /tmp -E macos bootstrap --dry-run --force-dotfiles --only dotfiles,mise-shell-activate,macos-defaults,user
+          echo "==> Dry-run: macos-lite"
+          mise -C /tmp -E macos-lite bootstrap --dry-run --force-dotfiles --only dotfiles,mise-shell-activate,macos-defaults,user

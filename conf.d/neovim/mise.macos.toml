@@ -1,0 +1,3 @@
+# macOS Neovim colorscheme baseline (Tokyo Night until custom theme is designed).
+[dotfiles]
+"~/.config/nvim/lua/plugins/theme.lua" = { source = "plugins/theme-tokyo-night.lua", mode = "symlink" }

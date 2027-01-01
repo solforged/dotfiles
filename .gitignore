@@ -1,0 +1,24 @@
+# Machine-local mise state & overrides (never commit)
+miserc.local.toml
+config.local.toml
+config.*.local.toml
+conf.d/**/mise.local.toml
+conf.d/**/mise.*.local.toml
+conf.d/*.local.toml
+conf.d/local/
+
+# Secrets & local keys (never commit plaintext)
+*.key
+*.pem
+age.txt
+.env
+.env.*
+!.env.example
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+*.bak

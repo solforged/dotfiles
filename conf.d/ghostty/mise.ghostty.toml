@@ -1,0 +1,20 @@
+# Toggleable Ghostty terminal module (cross-platform Omarchy + macOS).
+# Uses a split config-file pattern + block edit on ~/.config/ghostty/config so:
+# - On Omarchy, Omarchy's live theme include and `sed --follow-symlinks` font edits
+#   continue updating ~/.config/ghostty/config without dirtying this git repo.
+# - On macOS, macos.conf supplies JetBrainsMono Nerd Font + Tokyo Night baseline.
+
+[bootstrap.packages]
+"brew-cask:ghostty" = { version = "latest", os = ["macos"] }
+
+[dotfiles]
+"~/.config/ghostty/shared.conf" = { source = "shared.conf", mode = "symlink" }
+"~/.config/ghostty/macos.conf" = { source = "macos.conf", mode = "symlink", variants = [{ os = "macos" }] }
+"~/.config/ghostty/omarchy.conf" = { source = "omarchy.conf", mode = "symlink", variants = [{ os = "linux" }] }
+
+"~/.config/ghostty/config/dotfiles" = { block = '''
+# Load shared and platform-specific Ghostty dotfiles layers (? skips missing OS file)
+config-file = ?~/.config/ghostty/shared.conf
+config-file = ?~/.config/ghostty/macos.conf
+config-file = ?~/.config/ghostty/omarchy.conf
+''' }

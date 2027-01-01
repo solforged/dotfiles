@@ -1,0 +1,10 @@
+# Omarchy Bash integration.
+# Omarchy's /usr/share/omarchy/default/bash/init already runs `mise activate bash`
+# wrapped with _omarchy_prioritize_agent_accounts_path, so we MUST NOT enable
+# [bootstrap.mise_shell_activate] or re-run raw `mise activate bash` here.
+
+[dotfiles]
+"~/.bashrc/dotfiles" = { block = '''
+# Load cross-platform dotfiles Bash layer (after Omarchy env-bootstrap & default rc)
+[[ -r "$HOME/.config/bash/shared.bashrc" ]] && source "$HOME/.config/bash/shared.bashrc"
+''' }

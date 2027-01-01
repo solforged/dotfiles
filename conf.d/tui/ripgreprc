@@ -1,0 +1,6 @@
+# Ripgrep defaults (pointed to by RIPGREP_CONFIG_PATH)
+--smart-case
+--hidden
+--glob=!.git/*
+--glob=!node_modules/*
+--glob=!.DS_Store

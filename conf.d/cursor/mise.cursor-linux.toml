@@ -1,0 +1,5 @@
+# Cursor settings partial merge for Linux / Omarchy.
+# Uses merge = true so Omarchy's theme sync (workbench.colorTheme) and local state stay intact.
+
+[dotfiles]
+"~/.config/Cursor/User/settings.json/dotfiles" = { source = "settings.json", merge = true }

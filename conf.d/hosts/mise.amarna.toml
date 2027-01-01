@@ -1,0 +1,11 @@
+# Host-specific overrides for `amarna` (primary Omarchy workstation).
+# Activate alongside the omarchy profile via:
+#   mise -E omarchy,amarna bootstrap --save-env
+#
+# Add sibling host files in this directory as your fleet grows:
+#   conf.d/hosts/mise.mac-studio.toml
+#   conf.d/hosts/mise.nas.toml
+#   conf.d/hosts/mise.<laptop-name>.toml
+
+[env]
+WORKSTATION_HOST = "amarna"

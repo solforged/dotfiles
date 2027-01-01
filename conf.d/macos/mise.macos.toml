@@ -1,0 +1,55 @@
+# macOS full workstation layer (MacBook Pro, Mac Studio, older MacBook Pro).
+# Active when "macos" is in env_sets (macos, macos-lite).
+#
+# Note: Toggleable app modules (dev, ghostty, cursor, agents) declare their own
+# macOS casks/formulae inside their own conf.d/<module>/ folder so disabling a
+# module disables both its package and its dotfiles together.
+
+[bootstrap.macos]
+command_line_tools = true
+
+[bootstrap.user]
+# Modern Homebrew Bash on Apple Silicon (mise automatically registers /etc/shells & runs chsh)
+login_shell = "/opt/homebrew/bin/bash"
+
+[bootstrap.packages]
+# Modern Bash shell & completion/preexec support
+"brew:bash" = { version = "latest", os = ["macos"] }
+"brew:bash-completion@2" = { version = "latest", os = ["macos"] }
+"brew:bash-preexec" = { version = "latest", os = ["macos"] }
+
+# Core macOS GUI applications & fonts
+"brew-cask:1password" = { version = "latest", os = ["macos"] }
+"brew-cask:1password-cli" = { version = "latest", os = ["macos"] }
+"brew-cask:brave-browser" = { version = "latest", os = ["macos"] }
+"brew-cask:tinycast" = { version = "latest", os = ["macos"] }
+"brew-cask:font-jetbrains-mono-nerd-font" = { version = "latest", os = ["macos"] }
+
+# ------------------------------------------------------------------------------
+# Declarative macOS system preferences (Developer essentials)
+# Note: Dock and Finder reflect changes after relaunching (`killall Dock Finder`).
+# ------------------------------------------------------------------------------
+[bootstrap.settings.macos.dock]
+autohide = true
+show_recents = false
+
+[bootstrap.settings.macos.finder]
+show_all_files = true
+show_pathbar = true
+show_status_bar = true
+preferred_view_style = "list"
+
+[bootstrap.settings.macos.keyboard]
+key_repeat = 2
+initial_key_repeat = 15
+press_and_hold = false
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
+
+[bootstrap.settings.macos.defaults."NSGlobalDomain"]
+AppleShowAllExtensions = true
+
+[bootstrap.settings.macos.defaults."com.apple.screencapture"]
+type = "png"
+disable-shadow = true

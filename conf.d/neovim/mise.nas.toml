@@ -1,0 +1,3 @@
+# Headless Linux / NAS Neovim colorscheme baseline (Tokyo Night).
+[dotfiles]
+"~/.config/nvim/lua/plugins/theme.lua" = { source = "plugins/theme-tokyo-night.lua", mode = "symlink" }

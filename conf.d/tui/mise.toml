@@ -1,0 +1,27 @@
+# Always-on portable CLI & TUI suite (mise-first for consistent versions everywhere).
+
+[tools]
+atuin = "latest"
+bat = "latest"
+btop = "latest"
+delta = "latest"
+eza = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+jq = "latest"
+lazygit = "latest"
+ripgrep = "latest"
+shellcheck = "latest"
+shfmt = "latest"
+starship = "latest"
+yazi = "latest"
+zoxide = "latest"
+
+[dotfiles]
+"~/.config/lazygit/config.yml" = { source = "lazygit.yml", mode = "symlink" }
+"~/.config/yazi/yazi.toml" = { source = "yazi.toml", mode = "symlink" }
+"~/.config/btop/btop.conf" = { source = "btop.conf", mode = "symlink" }
+"~/.config/gh/config.yml/dotfiles" = { source = "gh-config.yml", merge = true }
+"~/.config/bat/config" = { source = "bat.conf", mode = "symlink" }
+"~/.config/ripgrep/ripgreprc" = { source = "ripgreprc", mode = "symlink" }

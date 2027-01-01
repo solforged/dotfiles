@@ -1,0 +1,6 @@
+# Partial TOML merge for Codex (~/.codex/config.toml).
+# Local auth and per-project trust settings remain untouched.
+
+[mcp_servers.mise]
+command = "mise"
+args = ["mcp"]

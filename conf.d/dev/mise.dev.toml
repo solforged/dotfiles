@@ -1,0 +1,29 @@
+# Toggleable development runtimes & container/Swift toolchains.
+# Enable via env_set (`omarchy`, `macos`, `macos-lite`) or add "dev" to miserc.local.toml.
+
+[tools]
+# JavaScript / TypeScript
+node = "lts"
+pnpm = "latest"
+bun = "latest"
+
+# Python
+python = "3.13"
+uv = "latest"
+ruff = "latest"
+
+# Systems & compiled languages
+rust = "stable"
+cargo-binstall = "latest"
+go = "latest"
+
+# Containers
+docker-cli = "latest"
+
+[bootstrap.packages]
+# macOS Swift toolchain manager (pairs with Xcode Command Line Tools in conf.d/macos/)
+"brew:swiftly" = { version = "latest", os = ["macos"] }
+# Lightweight Docker/Linux VM runtime for macOS
+"brew-cask:orbstack" = { version = "latest", os = ["macos"] }
+# Note: On Omarchy Linux, install Docker with `omarchy install service docker`
+# so systemd socket & user group permissions are configured cleanly.

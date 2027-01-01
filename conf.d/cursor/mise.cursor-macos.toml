@@ -1,0 +1,5 @@
+# Cursor settings partial merge for macOS.
+
+[dotfiles]
+"~/Library/Application Support/Cursor/User/settings.json/dotfiles" = { source = "settings.json", merge = true }
+"~/Library/Application Support/Cursor/User/settings.json/macos-theme" = { source = "settings-macos.json", merge = "missing" }

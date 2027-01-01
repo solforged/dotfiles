@@ -1,0 +1,26 @@
+# Omarchy Arch Linux workstation layer (active when "omarchy" is in env_sets).
+#
+# Coexistence notes:
+# - Never edit /usr/share/omarchy/ directly.
+# - Never run `pacman -Syu` directly (Omarchy's pacman guard blocks it; use `omarchy update`).
+# - ~/.config/hypr/monitors.lua is intentionally excluded so per-machine display layouts stay local.
+# - To make Ghostty your default terminal on a fresh Omarchy box, run:
+#     omarchy install terminal ghostty
+
+[bootstrap.packages]
+# Add extra Arch / AUR packages beyond stock Omarchy here (or via `mise bootstrap packages use`):
+# "pacman:tree" = { version = "latest", os = ["linux"] }
+# "aur:bash-preexec" = { version = "latest", os = ["linux"] }
+
+[dotfiles]
+# Hyprland user overrides (loaded after require("default.hypr.omarchy") in hyprland.lua)
+"~/.config/hypr/autostart.lua" = { source = "hypr/autostart.lua", mode = "symlink" }
+"~/.config/hypr/bindings.lua" = { source = "hypr/bindings.lua", mode = "symlink" }
+"~/.config/hypr/input.lua" = { source = "hypr/input.lua", mode = "symlink" }
+"~/.config/hypr/looknfeel.lua" = { source = "hypr/looknfeel.lua", mode = "symlink" }
+
+# Non-destructive partial JSON merge for Omarchy shell (bar, dock, idle)
+"~/.config/omarchy/shell.json/dotfiles" = { source = "shell-overrides.json", merge = true }
+
+# Desktop session environment variables (loaded by UWSM before Hyprland starts)
+"~/.config/uwsm/env.d/20-dotfiles.conf" = { source = "uwsm-dotfiles.conf", mode = "symlink" }

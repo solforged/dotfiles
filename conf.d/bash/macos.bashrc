@@ -1,0 +1,55 @@
+# macOS Bash setup — ports Omarchy's Bash ergonomics cleanly to Homebrew Bash.
+# shellcheck shell=bash
+
+# Ensure Homebrew is on PATH even in non-login interactive shells
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
+
+[[ $- != *i* ]] && return
+
+# Silence macOS legacy zsh notice when /bin/bash is ever invoked
+export BASH_SILENCE_DEPRECATION_WARNING=1
+
+# History & shell behavior matching Omarchy defaults
+shopt -s histappend checkwinsize globstar 2>/dev/null || true
+export HISTCONTROL="ignoreboth:erasedups"
+export HISTSIZE=32768
+export HISTFILESIZE=32768
+# Disable command hashing so mise shims & version switches resolve immediately
+set +h
+
+# Modern Homebrew bash-completion@2
+if [[ -r /opt/homebrew/etc/profile.d/bash_completion.sh ]]; then
+  source /opt/homebrew/etc/profile.d/bash_completion.sh
+elif [[ -r /usr/local/etc/profile.d/bash_completion.sh ]]; then
+  source /usr/local/etc/profile.d/bash_completion.sh
+fi
+
+# Colorized man pages via bat
+if command -v bat >/dev/null 2>&1; then
+  export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+  export MANROFFOPT="-c"
+fi
+
+# Core Omarchy-style eza aliases
+if command -v eza >/dev/null 2>&1; then
+  alias ls="eza -lh --group-directories-first --icons=auto"
+  alias lsa="ls -a"
+  alias lta="lt -a"
+fi
+
+# Starship prompt, Zoxide navigation, and FZF keybindings
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+fi
+
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init bash)"
+fi
+
+if command -v fzf >/dev/null 2>&1; then
+  eval "$(fzf --bash 2>/dev/null || true)"
+fi

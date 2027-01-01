@@ -1,0 +1,29 @@
+# Global Git ignore rules
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.directory
+
+# Editors & IDEs
+*.swp
+*.swo
+.vscode/*.local.*
+.idea/
+
+# mise local overrides
+mise.local.toml
+mise.*.local.toml
+.mise.local.toml
+.mise.*.local.toml
+miserc.local.toml
+.miserc.local.toml
+
+# Environment & secrets
+.env.local
+.env.*.local
