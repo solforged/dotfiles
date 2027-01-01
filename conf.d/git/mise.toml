@@ -7,8 +7,8 @@
 HK_MISE = "1"
 
 [tools]
-# Installed via Sigstore-verified packslip backend (`packslip:github.com/jdx/hk`)
-hk = "latest"
+# Use aqua:jdx/hk until upstream signs releases from refs/tags/ instead of refs/heads/main
+"aqua:jdx/hk" = "latest"
 committed = "latest"
 gitleaks = "latest"
 
