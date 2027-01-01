@@ -58,7 +58,7 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 | `conf.d/fnox/` | jdx `fnox` secrets manager (`packslip:`) + global 1Password (`op`) provider scaffold (`~/.config/fnox/config.toml`) |
 | `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, 1Password SSH signing), native Git 2.54+ global commit-style soft-warn hook (`committed` + 50/72 & 1–2 paragraph bias), global `hk` (`packslip:`) hook shim + `~/.config/hk/config.pkl`, `gitleaks`, global ignore, SSH config |
 | `conf.d/neovim/` | LazyVim base (leaves `theme.lua` to Omarchy on Linux; sets Tokyo Night on macOS & NAS) |
-| `conf.d/tui/` | Mise-first CLI/TUI tools & linters (`ripgrep`, `fd`, `bat`, `eza`, `jq`, `gh`, `starship`, `zoxide`, `fzf`, `delta`, `lazygit`, `yazi`, `btop`, `atuin`, `shellcheck`, `shfmt`, `taplo`, `stylua`, `actionlint`, `typos`) and configs |
+| `conf.d/tui/` | Mise-first CLI/TUI tools & linters (`ripgrep`, `fd`, `bat`, `eza`, `jq`, `gh`, `jj`, `starship`, `zoxide`, `fzf`, `delta`, `lazygit`, `yazi`, `btop`, `atuin`, `navi`, `tealdeer`, `moor` pager via OS overlays, `shellcheck`, `shfmt`, `taplo`, `stylua`, `actionlint`, `typos`) and curated cheatsheets |
 
 ### Toggleable modules (composed via `[env_sets]` in `miserc.toml`)
 
@@ -67,7 +67,8 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 | `conf.d/dev/` | `dev` | Node/pnpm/Bun, Python/uv/Ruff, Rust/cargo-binstall, Go, Docker CLI + macOS `swiftly` & OrbStack |
 | `conf.d/ghostty/` | `ghostty` | Ghostty split config (`shared.conf` + OS `macos.conf`/`omarchy.conf`, Tokyo Night on macOS, live Omarchy theme/font preserved on Linux) |
 | `conf.d/cursor/` | `cursor` + `cursor-{linux,macos}` | Cursor cask (macOS), shared `keybindings.json`, and non-destructive `settings.json` partial merge |
-| `conf.d/agents/` | `agents` | Agent CLIs (`claude`, `codex`, `gemini`, `opencode`, `pi`), canonical `~/.agents/AGENTS.md` (+ macOS harness links), individual custom skills (`symlink-each`), and safe partial merges + `mise mcp` |
+| `conf.d/agents/` | Agent CLIs (`claude`, `codex`, `gemini`, `opencode`, `pi`), `vale` + `LLMTics` prose rules, canonical `~/.agents/AGENTS.md` (+ macOS harness links), individual custom skills (`symlink-each`), cross-harness hooks/statusline (`agent-vale-post-edit`, `agent-diff-budget-stop`, `agent-statusline`), Antigravity (`agy`) + Claude Code merges, and `mise` + `fnox` MCP servers |
+| `conf.d/media/` | `media` | Personal desktop & media tools (`obsidian`, `signal`, `calibre`, `beets`, `yt-dlp`, `ffmpeg`, `flac`, `deno`), OS-templated `beets` config, `yt-dlp` defaults, and `navi` media cheatsheet |
 | `conf.d/omarchy/` | `omarchy` | Hyprland user overrides (excluding `monitors.lua`), `shell.json` partial merge, `uwsm/env.d/`, extra Arch/AUR packages |
 | `conf.d/macos/` | `macos` | Xcode CLT, Homebrew Bash + completions + `bash-preexec`, GUI casks (1Password, Brave, Tinycast, JetBrainsMono Nerd Font), declarative `[bootstrap.settings.macos]` |
 | `conf.d/nas-base/` | `nas-base` | Ubuntu NAS host infra: OpenZFS/Sanoid, Samba (`data`/`media`/`ha-backups` + `fnox` password sync), hardened SSH, strict tailnet-only `nftables` firewall, `tailscale-services-sync` (`svc:*`), standalone `ntfy`, hardware/unit/reboot/Compose alerts, `unattended-upgrades` |
@@ -87,8 +88,8 @@ Presets are defined in `miserc.toml`:
 [env_sets]
 nas        = ["nas"]
 nineveh    = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nineveh"]
-omarchy    = ["omarchy", "dev", "ghostty", "cursor", "cursor-linux", "agents"]
-macos      = ["macos", "dev", "ghostty", "cursor", "cursor-macos", "agents"]
+omarchy    = ["omarchy", "dev", "ghostty", "cursor", "cursor-linux", "agents", "media"]
+macos      = ["macos", "dev", "ghostty", "cursor", "cursor-macos", "agents", "media"]
 macos-lite = ["macos", "dev", "ghostty"]
 ```
 

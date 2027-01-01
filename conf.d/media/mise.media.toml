@@ -1,0 +1,35 @@
+# Toggleable personal desktop and media stack (`media`).
+# Included in default `omarchy` and `macos` env_sets (excluded from `macos-lite` and `nas`).
+# Leaves default PDF, image, and video viewers to Omarchy on Linux.
+
+[bootstrap.packages]
+# Omarchy / Arch Linux personal apps, beets (+ enabled plugin optional deps), and media CLIs
+"pacman:obsidian" = { version = "latest", os = ["linux"] }
+"pacman:signal-desktop" = { version = "latest", os = ["linux"] }
+"pacman:calibre" = { version = "latest", os = ["linux"] }
+"pacman:beets" = { version = "latest", os = ["linux"] }
+"pacman:chromaprint" = { version = "latest", os = ["linux"] }
+"pacman:python-pyacoustid" = { version = "latest", os = ["linux"] }
+"pacman:python-pylast" = { version = "latest", os = ["linux"] }
+"pacman:python-beautifulsoup4" = { version = "latest", os = ["linux"] }
+"pacman:python-langdetect" = { version = "latest", os = ["linux"] }
+"pacman:deno" = { version = "latest", os = ["linux"] }
+"pacman:ffmpeg" = { version = "latest", os = ["linux"] }
+"pacman:flac" = { version = "latest", os = ["linux"] }
+"pacman:yt-dlp" = { version = "latest", os = ["linux"] }
+
+# macOS personal apps and media CLIs
+"brew:beets" = { version = "latest", os = ["macos"] }
+"brew:chromaprint" = { version = "latest", os = ["macos"] }
+"brew:deno" = { version = "latest", os = ["macos"] }
+"brew:ffmpeg" = { version = "latest", os = ["macos"] }
+"brew:flac" = { version = "latest", os = ["macos"] }
+"brew:yt-dlp" = { version = "latest", os = ["macos"] }
+"brew-cask:calibre" = { version = "latest", os = ["macos"] }
+"brew-cask:obsidian" = { version = "latest", os = ["macos"] }
+"brew-cask:signal" = { version = "latest", os = ["macos"] }
+
+[dotfiles]
+"~/.config/beets/config.yaml" = { source = "beets.yaml.tmpl", mode = "template" }
+"~/.config/yt-dlp/config" = { source = "yt-dlp.conf", mode = "symlink" }
+"~/.config/navi/cheats/media.cheat" = { source = "media.cheat", mode = "symlink" }
