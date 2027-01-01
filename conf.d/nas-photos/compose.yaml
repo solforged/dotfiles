@@ -63,7 +63,7 @@ services:
       POSTGRES_INITDB_ARGS: "--data-checksums"
       DB_STORAGE_TYPE: HDD
     volumes:
-      - /tank/apps/postgres/immich:/var/lib/postgresql/data
+      - /tank/apps/postgres/immich:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U immich -d immich"]
       interval: 15s
