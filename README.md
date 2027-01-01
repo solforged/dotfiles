@@ -64,8 +64,9 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 
 | Module | Toggle name | What it owns |
 |---|---|---|
-| `conf.d/dev/` | `dev` | Node/pnpm/Bun, Python/uv/Ruff, Rust/cargo-binstall, Go, Docker CLI + macOS `swiftly` & OrbStack |
+| `conf.d/dev/` | `dev` (+ `orbstack`) | Node/pnpm/Bun, Python/uv/Ruff, Rust/cargo-binstall, Go, Docker CLI + macOS `swiftly` (OrbStack split into optional `orbstack` toggle) |
 | `conf.d/ghostty/` | `ghostty` | Ghostty split config (`shared.conf` + OS `macos.conf`/`omarchy.conf`, Tokyo Night on macOS, live Omarchy theme/font preserved on Linux) |
+| `conf.d/tern/` | `tern` | Tern terminal (`brew-cask:stencil-tern` on macOS, `aur:stencil-tern-bin` on Arch/Omarchy), non-destructive `settings.json` merge, Orrery/Solforge themes, and macOS bundled CLI `PATH` |
 | `conf.d/cursor/` | `cursor` + `cursor-{linux,macos}` | Cursor cask (macOS), shared `keybindings.json`, non-destructive `settings.json` partial merge, and CLI `cli-config.json` attribution merge |
 | `conf.d/agents/` | Agent CLIs (`claude`, `codex`, `gemini`, `grok`, `opencode`, `pi`), `vale` + `LLMTics` prose rules, canonical `~/.agents/AGENTS.md` (+ macOS harness links), individual custom skills (`symlink-each`), cross-harness hooks/statusline (`agent-vale-post-edit`, `agent-diff-budget-stop`, `agent-statusline`), Antigravity (`agy`) + Claude Code merges, and `mise` + `fnox` MCP servers |
 | `conf.d/media/` | `media` | Personal desktop & media tools (`obsidian`, `signal`, `calibre`, `beets`, `yt-dlp`, `ffmpeg`, `flac`, `deno`), OS-templated `beets` config, `yt-dlp` defaults, and `navi` media cheatsheet |
@@ -88,9 +89,9 @@ Presets are defined in `miserc.toml`:
 [env_sets]
 nas        = ["nas"]
 nineveh    = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nineveh"]
-omarchy    = ["omarchy", "dev", "ghostty", "cursor", "cursor-linux", "agents", "media"]
-macos      = ["macos", "dev", "ghostty", "cursor", "cursor-macos", "agents", "media"]
-macos-lite = ["macos", "dev", "ghostty"]
+omarchy    = ["omarchy", "dev", "ghostty", "tern", "tern-linux", "cursor", "cursor-linux", "agents", "vale", "media"]
+macos      = ["darwin", "dev", "orbstack", "ghostty", "tern", "tern-macos", "cursor", "cursor-macos", "agents", "vale", "media"]
+macos-lite = ["darwin", "dev", "ghostty", "tern", "tern-macos"]
 ```
 
 *(When adopting onto an already-initialized machine such as a stock Omarchy install, pass `--force-dotfiles` on the first run—`mise` backs up any replaced files automatically into `$MISE_STATE_DIR`.)*
@@ -98,7 +99,7 @@ macos-lite = ["macos", "dev", "ghostty"]
 To customize one machine (for example, turning off `cursor` on an older MacBook Pro or adding `dev` on the NAS), edit `~/.config/mise/miserc.local.toml` (gitignored):
 
 ```toml
-env = ["macos", "dev", "ghostty", "agents"]
+env = ["darwin", "dev", "ghostty", "tern", "tern-macos", "agents", "vale"]
 ```
 
 Preview and apply:

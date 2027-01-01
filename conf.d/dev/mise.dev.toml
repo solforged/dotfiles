@@ -23,7 +23,6 @@ docker-cli = "latest"
 [bootstrap.packages]
 # macOS Swift toolchain manager (pairs with Xcode Command Line Tools in conf.d/macos/)
 "brew:swiftly" = { version = "latest", os = ["macos"] }
-# Lightweight Docker/Linux VM runtime for macOS
-"brew-cask:orbstack" = { version = "latest", os = ["macos"] }
-# Note: On Omarchy Linux, install Docker with `omarchy install service docker`
-# so systemd socket & user group permissions are configured cleanly.
+# Note: OrbStack lives in mise.orbstack.toml so machines using another container
+# runtime can omit it. On Omarchy Linux, install Docker with
+# `omarchy install service docker` so systemd socket & group permissions match.

@@ -1,0 +1,5 @@
+# Optional OrbStack container/Linux VM runtime for personal macOS workstations.
+# Split out of mise.dev.toml so machines using another container runtime can omit it.
+
+[bootstrap.packages]
+"brew-cask:orbstack" = { version = "latest", os = ["macos"] }

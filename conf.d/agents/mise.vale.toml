@@ -1,0 +1,12 @@
+# Toggleable Vale prose linter and vendored LLMTics style rules.
+# Split out of mise.agents.toml so work overlays can share Vale + LLMTics
+# without enabling personal public AI agent CLIs.
+
+[env]
+VALE_STYLES_PATH = "{{ env.HOME }}/.local/share/vale/styles"
+
+[tools]
+vale = "latest"
+
+[dotfiles]
+"~/.local/share/vale/styles/LLMTics" = { source = "vale/LLMTics", mode = "symlink" }

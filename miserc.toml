@@ -9,7 +9,7 @@
 #   NAS server (nineveh):                mise -E nineveh bootstrap --save-env --prompt-vars
 #
 # To toggle a single module on or off for one machine, edit ~/.config/mise/miserc.local.toml:
-#   env = ["macos", "dev", "ghostty", "agents", "nas-client"]
+#   env = ["darwin", "dev", "ghostty", "tern", "tern-macos", "agents", "vale", "nas-client"]
 
 env_conf_d = true
 auto_env = false
@@ -25,10 +25,10 @@ nas = ["nas"]
 nineveh = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nineveh"]
 
 # Omarchy Arch Linux desktop workstation (amarna & future Omarchy boxes)
-omarchy = ["omarchy", "dev", "ghostty", "cursor", "cursor-linux", "agents", "media"]
+omarchy = ["omarchy", "dev", "ghostty", "tern", "tern-linux", "cursor", "cursor-linux", "agents", "vale", "media"]
 
 # Full macOS workstation (personal MacBook Pro, Mac Studio)
-macos = ["macos", "dev", "ghostty", "cursor", "cursor-macos", "agents", "media"]
+macos = ["darwin", "dev", "orbstack", "ghostty", "tern", "tern-macos", "cursor", "cursor-macos", "agents", "vale", "media"]
 
 # Lighter macOS workstation (older MacBook Pro — drops Cursor & agent CLIs)
-macos-lite = ["macos", "dev", "ghostty"]
+macos-lite = ["darwin", "dev", "ghostty", "tern", "tern-macos"]
