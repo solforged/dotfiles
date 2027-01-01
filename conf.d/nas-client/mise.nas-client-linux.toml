@@ -66,12 +66,15 @@ group = "root"
 mode = "0644"
 os = ["linux"]
 
+# No After=/Wants= on the .automount units: automounts are implicitly ordered
+# before local-fs.target, so ordering after network-online.target/tailscaled
+# (which transitively order after NetworkManager) creates a boot cycle and
+# systemd drops NetworkManager.service. The .mount unit keeps that ordering;
+# it only starts on first access, after boot has settled.
 [bootstrap.files."/etc/systemd/system/mnt-nineveh-data.automount"]
 content = """
 [Unit]
 Description=Automount nineveh SMB share (data)
-After=network-online.target tailscaled.service
-Wants=network-online.target tailscaled.service
 
 [Automount]
 Where=/mnt/nineveh/data
@@ -112,8 +115,6 @@ os = ["linux"]
 content = """
 [Unit]
 Description=Automount nineveh SMB share (media)
-After=network-online.target tailscaled.service
-Wants=network-online.target tailscaled.service
 
 [Automount]
 Where=/mnt/nineveh/media
