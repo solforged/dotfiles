@@ -13,6 +13,11 @@ case ":$PATH:" in
   *) export PATH="$PATH:$HOME/.local/bin" ;;
 esac
 
+for _env_f in "$HOME/.config/bash/env.d/"*.bash; do
+  [[ -r $_env_f ]] && source "$_env_f"
+done
+unset _env_f
+
 [[ $- != *i* ]] && return
 
 # Activate mise before initializing mise-installed tools (starship, zoxide, fzf, atuin, fnox, eza, bat)

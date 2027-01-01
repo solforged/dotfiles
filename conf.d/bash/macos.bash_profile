@@ -12,6 +12,11 @@ case ":$PATH:" in
   *) export PATH="$PATH:$HOME/.local/bin" ;;
 esac
 
+for _env_f in "$HOME/.config/bash/env.d/"*.bash; do
+  [[ -r $_env_f ]] && source "$_env_f"
+done
+unset _env_f
+
 if [[ $- == *i* ]]; then
   [[ -r "$HOME/.bashrc" ]] && source "$HOME/.bashrc"
 elif command -v mise >/dev/null 2>&1; then

@@ -24,6 +24,7 @@
 #   NAS_SSH_AUTHORIZED_KEYS     Newline-separated SSH public keys for `sol` (if kept encrypted)
 
 default_provider = "fleet"
+if_missing = "ignore"
 
 [providers.fleet]
 type = "age"

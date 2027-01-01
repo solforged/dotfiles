@@ -109,6 +109,10 @@
 	event = prepare-commit-msg
 	command = ~/.config/git/hooks/run-hk prepare-commit-msg
 
+# Optional overlay overrides (e.g. modular conf.d extensions)
+[include]
+	path = ~/.config/git/extra.conf
+
 # Machine-local overrides (untracked, optional)
 [include]
 	path = ~/.config/git/config.local

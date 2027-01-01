@@ -312,5 +312,11 @@ fi
 [[ -r "$HOME/.config/bash/abbreviations.bash" ]] && source "$HOME/.config/bash/abbreviations.bash"
 [[ -r "$HOME/.config/bash/readline.bash" ]] && source "$HOME/.config/bash/readline.bash"
 
+# Modular overlay Bash snippets (conf.d extensions)
+for _conf_f in "$HOME/.config/bash/conf.d/"*.bash; do
+  [[ -r $_conf_f ]] && source "$_conf_f"
+done
+unset _conf_f
+
 # Machine-local untracked Bash experiments
 [[ -r "$HOME/.bashrc.local" ]] && source "$HOME/.bashrc.local"

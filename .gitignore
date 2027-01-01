@@ -6,6 +6,8 @@ conf.d/**/mise.local.toml
 conf.d/**/mise.*.local.toml
 conf.d/*.local.toml
 conf.d/local/
+conf.d/work
+conf.d/work/
 
 # Secrets & local keys (never commit plaintext)
 *.key
