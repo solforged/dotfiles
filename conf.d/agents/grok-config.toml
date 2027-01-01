@@ -1,0 +1,10 @@
+# Partial TOML merge for Grok Build (~/.grok/config.toml).
+# Local auth, model defaults, and per-project trust settings remain untouched.
+
+[mcp_servers.mise]
+command = "mise"
+args = ["mcp"]
+
+[mcp_servers.fnox]
+command = "fnox"
+args = ["mcp"]
