@@ -3,7 +3,7 @@
 # under /tank/apps/state/* migrates in-place without rebuilding libraries.
 services:
   jellyfin:
-    image: jellyfin/jellyfin:10
+    image: jellyfin/jellyfin:12
     container_name: nas-jellyfin
     restart: unless-stopped
     user: "2000:2000"
@@ -37,9 +37,10 @@ services:
       - "127.0.0.1:8000:80"
     environment:
       TZ: America/Los_Angeles
+      CONFIG_PATH: /tank/apps/state/audiobookshelf/config
+      METADATA_PATH: /tank/apps/state/audiobookshelf/metadata
     volumes:
-      - /tank/apps/state/audiobookshelf/config:/config
-      - /tank/apps/state/audiobookshelf/metadata:/metadata
+      - /tank/apps/state/audiobookshelf:/tank/apps/state/audiobookshelf
       - /tank/media/Audiobooks:/tank/media/Audiobooks
       - /tank/media/Podcasts:/tank/media/Podcasts
     healthcheck:
@@ -112,7 +113,6 @@ services:
       - --data=/tank/apps/state/syncthing/db
       - --gui-address=127.0.0.1:8384
       - --no-browser
-      - --no-default-folder
     environment:
       TZ: America/Los_Angeles
       PUID: "1000"
