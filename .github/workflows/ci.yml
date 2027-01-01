@@ -36,8 +36,8 @@ jobs:
           mise -C /tmp -E omarchy,amarna bootstrap --dry-run --force-dotfiles --skip tools,packages
           echo "==> Dry-run: nas"
           mise -C /tmp -E nas bootstrap --dry-run --force-dotfiles --skip tools
-          echo "==> Dry-run: nineveh (files & dotfiles)"
-          mise -C /tmp -E nineveh bootstrap --dry-run --force-dotfiles --only files,dotfiles
+          echo "==> Dry-run: nineveh (accounts, files & dotfiles)"
+          mise -C /tmp -E nineveh bootstrap --dry-run --force-dotfiles --only accounts,files,dotfiles
 
       - name: Lint shell scripts and commit-msg hook
         run: |
