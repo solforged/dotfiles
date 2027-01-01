@@ -59,5 +59,17 @@ if command -v fnox >/dev/null 2>&1 && [[ -z "${_DOTFILES_FNOX_INIT:-}" ]]; then
   _DOTFILES_FNOX_INIT=1
 fi
 
+# Prefer moor as interactive pager once installed
+if command -v moor >/dev/null 2>&1; then
+  export PAGER="moor"
+  export MANPAGER="moor"
+fi
+
+# Navi interactive cheatsheet widget (Ctrl-G)
+if command -v navi >/dev/null 2>&1 && [[ -z "${_DOTFILES_NAVI_INIT:-}" ]]; then
+  eval "$(navi widget bash)"
+  _DOTFILES_NAVI_INIT=1
+fi
+
 # Machine-local untracked Bash experiments
 [[ -r "$HOME/.bashrc.local" ]] && source "$HOME/.bashrc.local"

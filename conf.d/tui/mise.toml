@@ -1,4 +1,11 @@
 # Always-on portable CLI & TUI suite (mise-first for consistent versions everywhere).
+# OS overlays (mise.omarchy.toml, mise.macos.toml) install moor and wire PAGER/MANPAGER.
+
+[env]
+MOOR = "-colors 16 -terminal-fg"
+TEALDEER_CONFIG_DIR = "{{ env.HOME }}/.config/tealdeer"
+NAVI_CONFIG = "{{ env.HOME }}/.config/navi/config.yaml"
+NAVI_PATH = "{{ env.HOME }}/.config/navi/cheats"
 
 [tools]
 actionlint = "latest"
@@ -10,14 +17,17 @@ eza = "latest"
 fd = "latest"
 fzf = "latest"
 gh = "latest"
+jj = "latest"
 jq = "latest"
 lazygit = "latest"
+navi = "latest"
 ripgrep = "latest"
 shellcheck = "latest"
 shfmt = "latest"
 starship = "latest"
 stylua = "latest"
 taplo = "latest"
+tealdeer = "latest"
 typos = "latest"
 yazi = "latest"
 zoxide = "latest"
@@ -29,3 +39,8 @@ zoxide = "latest"
 "~/.config/gh/config.yml/dotfiles" = { source = "gh-config.yml", merge = true }
 "~/.config/bat/config" = { source = "bat.conf", mode = "symlink" }
 "~/.config/ripgrep/ripgreprc" = { source = "ripgreprc", mode = "symlink" }
+"~/.config/jj/config.toml" = { source = "jj.toml.tmpl", mode = "template" }
+"~/.config/tealdeer/config.toml" = { source = "tealdeer.toml", mode = "symlink" }
+"~/.config/tealdeer/pages" = { source = "tealdeer/pages", mode = "symlink-each" }
+"~/.config/navi/config.yaml" = { source = "navi.yaml", mode = "symlink" }
+"~/.config/navi/cheats" = { source = "navi/cheats", mode = "symlink-each" }

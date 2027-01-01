@@ -1,0 +1,4 @@
+# macOS pager overlay for conf.d/tui.
+
+[bootstrap.packages]
+"brew:moor" = { version = "latest", os = ["macos"] }

@@ -1,0 +1,4 @@
+# Omarchy Arch Linux pager overlay for conf.d/tui.
+
+[bootstrap.packages]
+"pacman:moor" = { version = "latest", os = ["linux"] }
