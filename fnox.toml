@@ -1,14 +1,15 @@
-# Multi-recipient age-encrypted secrets and private topology values for this repo.
-# Safe to commit publicly: only public `age1...` recipients and encrypted ciphertext
+# Multi-recipient post-quantum age (`age1pq1...`) secrets and private topology for this repo.
+# Safe to commit publicly: only public `age1pq1...` recipients and encrypted ciphertext
 # ever belong here (never private keys or plaintext values).
 #
-# Populate recipients before running `fnox set`:
-#   1. Generate a local key on nineveh:  sudo age-keygen -o /etc/mise/fnox-age.txt
-#   2. Generate workstation keys:        age-keygen -o ~/.config/fnox/age.txt
-#   3. Add each public recipient (plus YubiKey PIV recovery recipients) to
-#      [providers.fleet].recipients below.
+# All recipients must use native post-quantum `age1pq1...` keys (age v1.4+ default;
+# `age` forbids mixing `age1pq1...` with classical `age1...` or `age1tag1...` keys):
+#   1. Workstation key:        age-keygen -o ~/.config/fnox/age.txt
+#   2. nineveh key (via mise): sudo mise x -- age-keygen -o /etc/mise/fnox-age.txt
+#   3. Offline recovery key:   generate one `age1pq1...` key and store its secret in 1Password
+#   4. Add each public recipient to [providers.fleet].recipients and run `fnox reencrypt`.
 #
-# Required NAS secrets (`fnox set --provider fleet <KEY>`):
+# Required NAS secrets (`fnox set <KEY>`):
 #   TAILNET_DOMAIN              Tailscale MagicDNS domain (e.g. example.ts.net)
 #   NTFY_TOPIC                  ntfy alert topic (e.g. nineveh-alerts)
 #   NAS_SMB_USER_PASSWORD       Samba password for `sol` (shared with nas-client CIFS)
@@ -26,6 +27,8 @@ default_provider = "fleet"
 
 [providers.fleet]
 type = "age"
-# Add public recipients for nineveh, each workstation, and YubiKey PIV recovery keys:
-recipients = []
+recipients = [
+  # amarna
+  "age1pq1emms4w6924kzsvz90j8xf5zza4gqspxfhey0yu63jgae75vlml3cjwtcjsel25q3p3a30ps3w0pcm4t9k6pdkjmdapz97j4xhlaruyq3f5f3ghd242jvc79tx5gv49cc0eynzmj2c48rwe95faq32ltmnrvfscrvcvsa5edyf7d4jtxcgq3zw0mktseweurvh62tahwr02nl5e3ptjz54cvl3ye37fp2e6gyznw8guy82cm3rlzj97sevhc23yfuzv2q4v9wat7g3vnys5dp80qrkkksdjf9acnp9qwvv2cvp3ke9vk3x52ehl5xv3hf45fzzz0w9vh8q7508p3g93pt3rqf0nc7tsj5w5nhhetc5swu3vdhwew0pjla37yses79c75hpcd0jcrdjklxdhruj2fjcu22pe67whqw2f5ygq4wy09cedavgpwfndu0c2vuffpuvnanw7394h8qfxl0v9y6elyjnye8ntvj5emwk7q23ylld4j8t2nxrtt6xnzp98ar9pff6kdrzznyx40343wutrh9309ufxet25puq986pr5tnwhawkh5chp99e35h6a4cl7pq35mk7dv9y9tq4mcagcxx4nxs96n7aq4xfck5dr84u6gvlxxrzw8rpu0kgs4x2zhuvkng7p5gfa055jmfrpgdrstczdf47m0q6utju4rz7ex6e2ztrlxk7ng5j4jxspy8p22mdv6y0wh9ppsj77nfygpxvfk697q8lg9v9269ne8f3a0m42m7rvqq5dny5pgnghs0p54wnzxecjqfst2hwujpscn8ymz77jhu4sea329y9lx2y822fdgrhy88ad2cpdnt2uqwzv28fj3hqpt62cyglz8h3rzn80rwzldyf7rvet47zgs4ecfpwl6yfe6062y3cneegpvr3zxva93jxvkus79fxntuk5jcqtrfdym57ugmx23276h2qje09t2kwy8ngvc67s7p2pzqpvpycj63324ljtc6ernanmnmv0tnx4cp0udpf92cwzzrtdp8ekhrf5ftzf57je07p9l7ss540yyyyzjcyzq2kzj2uuj2ua59y59wq0g9garepqmly7ye45vrm45nj7d3w6klj362ycdhtqpfwg62h254wxhcwf7v0ruxg9z5z4rscrwjgk80jqq09gvtjgmv7vu0klxnxt7ja6rerr6e0ym0yscwr3ssak9twgrtqrxpzm3evkrk4kjjqul7fjfgu3c43rj087unaa7qr4f9zc3akg683mtxszq0pgn9wr7hvw5wk4smtrtzx2yj8858sjsz3cfzzfhstc9p3nfc6wxpd2ksh92z7jc6guq3u72394vkfrw6lyjhsufnr5ct8mcy8q3fgs6jcqajvan05ec8lu4r5c5v3snj5xq0jus3j9xvgl3j8hj5kjg3qw2z4t49z56erxe80ss3vjrrj7ey92x7kynqmd23gj5dym0wez8acm2vlg5xz6eecju9t5m4w974e5wc06q8fk2sk6t4t24x6espcfkdv2hatkjs7yckmxpnqwgxl9ma0tzcevgjyxwrsj3utzlgddppzkqdlnyqjd0zaquz3aa33ayx0z4hl494wq5cxrtttr2uzyzmt2prqzqcjjkcuds76z8yckvplwprhjcp7mj8qyfpp0uqcd0u56mjclm42kfgp7kz2tkuv98ct5sn92m0kp0j8fewwlv5p5ga8jkkyn58p9z3jtwzjc0tdtlckxrgmegspyrktjtfj4d3m9qjsef9lmx29lmfqwnes25gzrhhsas6p9e58raqrfh8d0c2692apd2fy0g88uyv0kaeqxzyym696vhg7tll3gdghx0nsn84f3v8x9dqze58q7aqfudlafcg9vz6mqpy674y7rau84wck7p3dgjan5yzm2eyemm2ufm7xez295a9qjsjeg2",
+]
 key_file = "~/.config/fnox/age.txt"

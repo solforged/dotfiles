@@ -1,4 +1,8 @@
 # Typos spellchecker exceptions for tool names and Omarchy/mise identifiers
+[files]
+# Avoid corrupting Bech32 age1pq1... recipients and base64 ciphertext blobs in fnox.toml
+extend-exclude = ["fnox.toml"]
+
 [default]
 # Navidrome environment variables (`ND_*`)
 extend-ignore-re = ["\\bND_[A-Z0-9_]+\\b"]
