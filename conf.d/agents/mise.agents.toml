@@ -19,6 +19,7 @@ AGY_CLI_AUTO_COMPACT_OVERRIDE = "500K"
 claude = "latest"
 codex = "latest"
 gemini = "latest"
+grok = "latest"
 opencode = "latest"
 pi = "latest"
 vale = "latest"
@@ -35,6 +36,7 @@ vale = "latest"
 "~/.claude/CLAUDE.md" = { source = "AGENTS.md", mode = "symlink", variants = [{ os = "macos" }] }
 "~/.codex/AGENTS.md" = { source = "AGENTS.md", mode = "symlink", variants = [{ os = "macos" }] }
 "~/.gemini/config/AGENTS.md" = { source = "AGENTS.md", mode = "symlink", variants = [{ os = "macos" }] }
+"~/.grok/AGENTS.md" = { source = "AGENTS.md", mode = "symlink", variants = [{ os = "macos" }] }
 "~/.pi/agent/AGENTS.md" = { source = "AGENTS.md", mode = "symlink", variants = [{ os = "macos" }] }
 "~/.config/opencode/AGENTS.md" = { source = "AGENTS.md", mode = "symlink", variants = [{ os = "macos" }] }
 
@@ -54,6 +56,7 @@ vale = "latest"
 "~/.claude/settings.json/dotfiles" = { source = "claude-settings.json", merge = true }
 "~/.claude.json/dotfiles" = { source = "claude-mcp.json", merge = true }
 "~/.codex/config.toml/dotfiles" = { source = "codex-config.toml", merge = true }
+"~/.grok/config.toml/dotfiles" = { source = "grok-config.toml", merge = true }
 "~/.gemini/settings.json/dotfiles" = { source = "gemini-settings.json", merge = true }
 "~/.gemini/antigravity-cli/settings.json/dotfiles" = { source = "agy-settings.json", merge = true }
 "~/.gemini/config/hooks.json/dotfiles" = { source = "agy-hooks.json", merge = true }
