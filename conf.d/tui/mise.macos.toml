@@ -1,4 +1,6 @@
-# macOS pager overlay for conf.d/tui.
+# macOS overlay for conf.d/tui (aqua lacks darwin/arm64 binaries for btop/navi).
 
 [bootstrap.packages]
+"brew:btop" = { version = "latest", os = ["macos"] }
 "brew:moor" = { version = "latest", os = ["macos"] }
+"brew:navi" = { version = "latest", os = ["macos"] }
