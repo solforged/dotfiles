@@ -1,9 +1,13 @@
 # macOS Bash integration (modern Homebrew Bash with Omarchy-style ergonomics).
-# Uses block edits on ~/.bash_profile and ~/.bashrc so `mise-shell-activate`
-# and third-party installers never dirty git-tracked symlinks.
-
-[bootstrap.mise_shell_activate]
-bash = true
+# Uses block edits on ~/.bash_profile and ~/.bashrc so third-party installers
+# never dirty git-tracked symlinks.
+#
+# Note: [bootstrap.mise_shell_activate] is intentionally omitted here because
+# `mise bootstrap` appends its activate block AFTER `[dotfiles]` blocks, which
+# would leave mise-installed tools (starship, zoxide, fzf, atuin, fnox, eza,
+# bat) off PATH during macos.bashrc / shared.bashrc startup. Instead,
+# macos.bashrc runs `mise activate bash` first and macos.bash_profile activates
+# `--shims` for non-interactive login shells.
 
 [dotfiles]
 "~/.config/bash/macos.bashrc" = { source = "macos.bashrc", mode = "symlink" }

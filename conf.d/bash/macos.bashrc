@@ -1,14 +1,25 @@
 # macOS Bash setup — ports Omarchy's Bash ergonomics cleanly to Homebrew Bash.
 # shellcheck shell=bash
 
-# Ensure Homebrew is on PATH even in non-login interactive shells
+# Ensure Homebrew and ~/.local/bin are on PATH even in non-login interactive shells
 if [[ -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 elif [[ -x /usr/local/bin/brew ]]; then
   eval "$(/usr/local/bin/brew shellenv)"
 fi
 
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$PATH:$HOME/.local/bin" ;;
+esac
+
 [[ $- != *i* ]] && return
+
+# Activate mise before initializing mise-installed tools (starship, zoxide, fzf, atuin, fnox, eza, bat)
+if command -v mise >/dev/null 2>&1 && [[ -z ${_DOTFILES_MISE_INIT:-} ]]; then
+  eval "$(mise activate bash)"
+  _DOTFILES_MISE_INIT=1
+fi
 
 # Silence macOS legacy zsh notice when /bin/bash is ever invoked
 export BASH_SILENCE_DEPRECATION_WARNING=1
@@ -21,12 +32,18 @@ export HISTFILESIZE=32768
 # Disable command hashing so mise shims & version switches resolve immediately
 set +h
 
-# Modern Homebrew bash-completion@2
-if [[ -r /opt/homebrew/etc/profile.d/bash_completion.sh ]]; then
-  source /opt/homebrew/etc/profile.d/bash_completion.sh
-elif [[ -r /usr/local/etc/profile.d/bash_completion.sh ]]; then
-  source /usr/local/etc/profile.d/bash_completion.sh
-fi
+# Modern Homebrew bash-completion@2 (mise's native brew pour installs under opt/<pkg>)
+for _bc in \
+  /opt/homebrew/etc/profile.d/bash_completion.sh \
+  /opt/homebrew/opt/bash-completion@2/etc/profile.d/bash_completion.sh \
+  /usr/local/etc/profile.d/bash_completion.sh \
+  /usr/local/opt/bash-completion@2/etc/profile.d/bash_completion.sh; do
+  if [[ -r $_bc ]]; then
+    source "$_bc"
+    break
+  fi
+done
+unset _bc
 
 # Colorized man pages via bat
 if command -v bat >/dev/null 2>&1; then

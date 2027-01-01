@@ -270,7 +270,9 @@ fi
 if command -v atuin >/dev/null 2>&1 && [[ -z ${_DOTFILES_ATUIN_INIT:-} ]]; then
   for _preexec in \
     /opt/homebrew/etc/profile.d/bash-preexec.sh \
+    /opt/homebrew/opt/bash-preexec/etc/profile.d/bash-preexec.sh \
     /usr/local/etc/profile.d/bash-preexec.sh \
+    /usr/local/opt/bash-preexec/etc/profile.d/bash-preexec.sh \
     /usr/share/bash-preexec/bash-preexec.sh \
     "$HOME/.bash-preexec.sh"; do
     if [[ -r $_preexec ]]; then

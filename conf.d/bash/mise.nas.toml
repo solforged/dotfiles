@@ -1,12 +1,21 @@
 # Headless / generic Linux (e.g. NAS / homelab) Bash integration.
-
-[bootstrap.mise_shell_activate]
-bash = true
+# Activates mise inside the dotfiles block (before starship/zoxide/fzf/shared.bashrc)
+# rather than via [bootstrap.mise_shell_activate], which appends after dotfiles.
 
 [dotfiles]
 "~/.bashrc/dotfiles" = { block = '''
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$PATH:$HOME/.local/bin" ;;
+esac
+
 # Interactive ergonomics for generic Linux / NAS hosts
 if [[ $- == *i* ]]; then
+  if command -v mise >/dev/null 2>&1 && [[ -z ${_DOTFILES_MISE_INIT:-} ]]; then
+    eval "$(mise activate bash)"
+    _DOTFILES_MISE_INIT=1
+  fi
+
   shopt -s histappend checkwinsize
   HISTCONTROL=ignoreboth:erasedups
   HISTSIZE=32768
@@ -17,5 +26,7 @@ if [[ $- == *i* ]]; then
   command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
   command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash 2>/dev/null || true)"
   [[ -r "$HOME/.config/bash/shared.bashrc" ]] && source "$HOME/.config/bash/shared.bashrc"
+elif command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate bash --shims)"
 fi
 ''' }
