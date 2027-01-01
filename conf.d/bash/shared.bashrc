@@ -9,6 +9,12 @@ case ":$PATH:" in
   *) export PATH="$PATH:$HOME/.local/bin" ;;
 esac
 
+# Prefer Bitwarden Desktop's SSH agent in local shells when its socket is live
+# (avoids stale session SSH_AUTH_SOCK before re-login without clobbering forwarded agents).
+if [[ -z ${SSH_CONNECTION:-} && -S "$HOME/.bitwarden-ssh-agent.sock" ]]; then
+  export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+fi
+
 # Let bare paths (including expanded `~dot` bookmark hashes) cd directly
 shopt -s autocd 2>/dev/null || true
 
