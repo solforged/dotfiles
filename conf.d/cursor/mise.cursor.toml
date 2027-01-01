@@ -1,6 +1,6 @@
 # Toggleable Cursor editor module (cross-platform).
-# Settings merges live in mise.cursor-linux.toml and mise.cursor-macos.toml
-# because edit/merge entries target OS-specific paths.
+# Editor settings merges live in mise.cursor-linux.toml and mise.cursor-macos.toml
+# because those targets are OS-specific. The CLI config path is shared.
 
 [bootstrap.packages]
 "brew-cask:cursor" = { version = "latest", os = ["macos"] }
@@ -10,3 +10,6 @@
   { os = "macos", target = "~/Library/Application Support/Cursor/User/keybindings.json" },
   { os = "linux", target = "~/.config/Cursor/User/keybindings.json" },
 ] }
+
+# Keep CLI commit/PR attribution off without rewriting the rest of cli-config.json.
+"~/.cursor/cli-config.json/dotfiles" = { source = "cli-config.json", merge = true }
