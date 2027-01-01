@@ -8,5 +8,6 @@ git:
       command: delta --dark --paging=never
   autoFetch: true
   autoRefresh: true
+  overrideGpg: true
 os:
   editPreset: nvim
