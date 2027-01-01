@@ -13,6 +13,8 @@ services:
     cap_add:
       - NET_ADMIN
       - NET_RAW
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
     devices:
       - /dev/net/tun:/dev/net/tun
     entrypoint:
@@ -31,11 +33,11 @@ services:
       - /tank/apps/state/ts-qbit:/var/lib/tailscale
       - /opt/nas/downloads/ts-qbit-entrypoint.sh:/opt/ts-qbit-entrypoint.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "ip link show tailscale0 >/dev/null 2>&1 && tailscale status --json | grep -q '\"BackendState\":\"Running\"' && tailscale status --json | grep -q '\"ExitNodeStatus\"'"]
-      interval: 30s
+      test: ["CMD-SHELL", "ip link show tailscale0 >/dev/null 2>&1 && tailscale status --json | grep -q '\"BackendState\"[[:space:]]*:[[:space:]]*\"Running\"' && tailscale status --json | grep -q '\"ExitNodeStatus\"'"]
+      interval: 15s
       timeout: 10s
       retries: 5
-      start_period: 30s
+      start_period: 15s
 
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:latest
