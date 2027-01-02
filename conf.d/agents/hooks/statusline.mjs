@@ -142,12 +142,6 @@ const measure = {
   truncate: (text, width) => truncateToWidth(text, width, "…"),
 };
 
-function formatTokens(n) {
-  if (n >= 1e6) return `${+(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `${Math.round(n / 1e3)}k`;
-  return `${n}`;
-}
-
 function formatCost(cost, subscription = false) {
   const amount = cost > 0 ? cost.toFixed(cost >= 1 ? 2 : 3) : "";
   return subscription ? `${ICONS.noBilling}${amount && ` ${amount}`}` : `$${amount || "0"}`;
@@ -525,19 +519,18 @@ async function main() {
     text: `${modelIcon} ${fg("text", modelLabel(model, effort))}`,
   });
 
-  // Context usage (priority 5, right)
+  // Context usage against the active auto-compaction ceiling (priority 5, right).
+  // Omit context_window_size since both agy and claude scale used_percentage to
+  // the auto-compaction ceiling rather than raw model capacity.
   const cw = payload.context_window;
-  const ctxWindow = cw?.context_window_size || 0;
   const hasUsage = cw && (cw.current_usage != null || (typeof cw.used_percentage === "number" && cw.used_percentage > 0));
   const percent = hasUsage && typeof cw.used_percentage === "number" ? cw.used_percentage : null;
   const ctxLevel = (percent ?? 0) > 90 ? "error" : (percent ?? 0) > 70 ? "warning" : "muted";
   const used = `${ICONS.context} ${percent == null ? "?" : `${Math.round(percent)}%`}`;
-  const fullCtx = ctxWindow > 0 ? `${used}/${formatTokens(ctxWindow)}` : used;
   segments.push({
     priority: 5,
     side: "right",
-    text: fg(ctxLevel, fullCtx),
-    compact: fg(ctxLevel, used),
+    text: fg(ctxLevel, used),
   });
 
   // Cache hit rate when below threshold (priority 2, right)
