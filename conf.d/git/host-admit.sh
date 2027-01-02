@@ -148,6 +148,25 @@ merge_key_into_file() {
   fi
 }
 
+# Pre-flight: verify this host can decrypt [providers.workstations] BEFORE
+# mutating fnox.toml so running host:admit on a brand-new host fails cleanly.
+existing_tier1=""
+ws_secret_exists=0
+if secret_defined_in_fnox "WORKSTATION_SSH_AUTHORIZED_KEYS"; then
+  ws_secret_exists=1
+  if [[ -n "$tier1_key" || (-n "$age_recipient" && "$no_reencrypt" -eq 0) ]]; then
+    if ! existing_tier1="$("$fnox_bin" -c "$fnox_toml" get WORKSTATION_SSH_AUTHORIZED_KEYS 2>/dev/null)"; then
+      printf 'host-admit: ERROR: WORKSTATION_SSH_AUTHORIZED_KEYS exists in %s, but this host cannot decrypt [providers.workstations].\n' "$fnox_toml" >&2
+      printf '  Run this command on an already-admitted workstation (e.g. hyperion), or pass\n' >&2
+      printf '  FNOX_AGE_KEY="<workstations recovery secret key>" in the environment here.\n' >&2
+      if [[ -n "$tier2_key" ]] && "$fnox_bin" -c "$fnox_toml" get NAS_SSH_AUTHORIZED_KEYS >/dev/null 2>&1; then
+        printf '  (This host CAN update NAS_SSH_AUTHORIZED_KEYS now via: mise run host:admit -- --host %q --tier2 %q)\n' "$host" "$tier2_key" >&2
+      fi
+      exit 1
+    fi
+  fi
+fi
+
 recipient_added=0
 
 # 1. Insert age recipient into [providers.workstations].recipients if not present
@@ -183,14 +202,6 @@ fi
 # 2. Upsert Tier-1 key into WORKSTATION_SSH_AUTHORIZED_KEYS
 tier1_written=0
 if [[ -n "$tier1_key" ]]; then
-  existing_tier1=""
-  if secret_defined_in_fnox "WORKSTATION_SSH_AUTHORIZED_KEYS"; then
-    if ! existing_tier1="$("$fnox_bin" -c "$fnox_toml" get WORKSTATION_SSH_AUTHORIZED_KEYS 2>/dev/null)"; then
-      printf 'host-admit: ERROR: WORKSTATION_SSH_AUTHORIZED_KEYS exists in %s but this host cannot decrypt it; refusing to overwrite.\n' "$fnox_toml" >&2
-      exit 1
-    fi
-  fi
-
   tmp_t1="$(mktemp)"
   chmod 0600 "$tmp_t1"
   trap 'rm -f -- "${tmp_t1:-}" "${tmp_t2:-}"' EXIT
@@ -201,11 +212,9 @@ if [[ -n "$tier1_key" ]]; then
 fi
 
 # 3. Re-encrypt all [providers.workstations] secrets whenever a new recipient was added
-if ((recipient_added == 1 && no_reencrypt == 0)); then
-  if secret_defined_in_fnox "WORKSTATION_SSH_AUTHORIZED_KEYS"; then
-    printf '==> Re-encrypting [providers.workstations] secrets for new recipient...\n'
-    "$fnox_bin" -c "$fnox_toml" reencrypt -p workstations --force
-  fi
+if ((recipient_added == 1 && no_reencrypt == 0 && ws_secret_exists == 1)); then
+  printf '==> Re-encrypting [providers.workstations] secrets for new recipient...\n'
+  "$fnox_bin" -c "$fnox_toml" reencrypt -p workstations --force
 fi
 
 # 4. Optionally upsert Tier-2 key into NAS_SSH_AUTHORIZED_KEYS ([providers.fleet])
