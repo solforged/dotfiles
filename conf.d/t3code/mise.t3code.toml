@@ -2,8 +2,14 @@
 # Installs the auto-updating desktop app via Homebrew cask on macOS (sets up ~/.local/bin/t3
 # on first launch) and Omarchy's official pacman package on Linux (includes Wayland Ozone
 # launch flags and /usr/bin/t3 out of the box).
-# Shared user config lives at ~/.t3/userdata/{settings,keybindings}.json on both OSes.
+# Shared user config lives at ~/.t3/userdata/{settings,client-settings,keybindings}.json on both OSes.
+# Uses merge = true (0600 on fresh creation) so local timestamps, migration flags, and
+# hardware-specific entries (such as voiceMicrophones) stay untouched.
 
 [bootstrap.packages]
 "brew-cask:t3-code" = { version = "latest", os = ["macos"] }
 "pacman:t3code-bin" = { version = "latest", os = ["linux"] }
+
+[dotfiles]
+"~/.t3/userdata/settings.json/dotfiles" = { source = "settings.json", merge = true, permissions = "0600" }
+"~/.t3/userdata/client-settings.json/dotfiles" = { source = "client-settings.json", merge = true, permissions = "0600" }

@@ -1,0 +1,17 @@
+{
+  "fontFamilyCode": "JetBrainsMono Nerd Font",
+  "githubStarPromptDismissed": true,
+  "glassOpacity": 90,
+  "hostRequestNotificationsEnabled": false,
+  "inAppNotificationsEnabled": true,
+  "mathRenderingEnabled": true,
+  "notificationMode": "notifications",
+  "sendShortcut": "mod-enter-multiline",
+  "telemetryTier": "off",
+  "threadDetailsItems": {
+    "context": true,
+    "gitActions": true,
+    "repositories": true
+  },
+  "usageLimitsShowUsed": true
+}
