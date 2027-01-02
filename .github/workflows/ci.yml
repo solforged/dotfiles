@@ -42,9 +42,10 @@ jobs:
       - name: Lint shell scripts and commit-msg hook
         run: |
           sh -n install.sh conf.d/git/hooks/run-hk conf.d/nas-downloads/ts-qbit-entrypoint.sh
-          bash -n conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg conf.d/nas-base/*.sh conf.d/nas-photos/*.sh conf.d/nas-vault/*.sh
+          bash -n conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg conf.d/git/hooks/check-commit-msg.test.bash conf.d/nas-base/*.sh conf.d/nas-photos/*.sh conf.d/nas-vault/*.sh
           shellcheck -s sh install.sh conf.d/git/hooks/run-hk conf.d/nas-downloads/ts-qbit-entrypoint.sh
-          shellcheck -s bash -e SC1090,SC1091 conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg conf.d/nas-base/*.sh conf.d/nas-photos/*.sh conf.d/nas-vault/*.sh
+          shellcheck -s bash -e SC1090,SC1091 conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg conf.d/git/hooks/check-commit-msg.test.bash conf.d/nas-base/*.sh conf.d/nas-photos/*.sh conf.d/nas-vault/*.sh
+          bash conf.d/git/hooks/check-commit-msg.test.bash
 
       - name: Run hk linters and Vale rule tests
         env:

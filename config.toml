@@ -85,6 +85,8 @@ else
 fi
 echo "==> Running Bash abbreviation & Readline tests"
 bash conf.d/bash/abbr.test.bash
+echo "==> Running Git commit-msg hook tests"
+bash conf.d/git/hooks/check-commit-msg.test.bash
 if command -v vale >/dev/null 2>&1; then
   echo "==> Running Vale LLMTics rule tests"
   vale test --coverage conf.d/agents/vale/LLMTics
