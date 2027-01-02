@@ -162,7 +162,10 @@ setup_linux() {
     printf '==> Found existing Tier-1 TPM key: %s.tpm\n' "$tier1_base"
   else
     printf '==> Creating Tier-1 TPM 2.0 key (no passphrase): %s.tpm\n' "$tier1_base"
-    ssh-tpm-keygen -f "$tier1_base" -C "${user_name}@${host_short}-tier1" -N ""
+    # ssh-tpm-keygen treats an empty -N "" as unanswered and prompts interactively;
+    # force a no-op askpass with /dev/null stdin so Tier 1 gets emptyAuth = TRUE.
+    SSH_ASKPASS=true SSH_ASKPASS_REQUIRE=force \
+      ssh-tpm-keygen -f "$tier1_base" -C "${user_name}@${host_short}-tier1" -N "" </dev/null
   fi
 
   if [[ -f "${tier2_base}.tpm" && -f "${tier2_base}.pub" ]]; then
