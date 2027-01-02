@@ -1,6 +1,7 @@
 # Partial YAML merge for Oh My Pi (~/.omp/agent/config.yml).
 # Enforces discovery scoping, ovnfs isolation, Tern/ABKit browser defaults,
-# and Nerd Font status line settings without clobbering local state or presets.
+# compaction/fallback policy, and UI/TUI preferences without clobbering
+# local state or presets.
 
 disabledProviders:
   - claude
@@ -8,6 +9,13 @@ disabledProviders:
   - codex
   - opencode
   - agents
+
+commands:
+  enableClaudeProject: false
+  enableOpencodeProject: false
+
+update:
+  auto: false
 
 task:
   isolation:
@@ -24,7 +32,47 @@ symbolPreset: nerd
 
 statusLine:
   preset: nerd
-  compactThinkingLevel: true
+  compactThinkingLevel: false
+
+composer:
+  tokenRate: true
+  providerIcon: true
+  predictionAlternatives: true
+
+tui:
+  vimMode: true
+  vimYankToClipboard: true
+
+steeringTarget: aside
+
+github:
+  enabled: true
+
+eval:
+  tools:
+    enabled: true
+
+autolearn:
+  enabled: true
+
+stt:
+  enabled: true
+
+compaction:
+  experimentalContextManagement: true
+  methodOrder:
+    - remote
+    - handoff
+    - shake
+    - spotlight
+    - smolscan
+    - soft
+    - snapcompact
+  snapcompactReminder: true
+  idleMethodOrder:
+    - spotlight
+    - shake
+    - snapcompact
 
 spotlight:
   experiment:
@@ -36,6 +84,7 @@ prewalk:
   autoTarget: "@task"
 
 retry:
+  waitForUsageReset: true
   modelFallback: true
   usageAwareFallback: true
   fallbackChains:
