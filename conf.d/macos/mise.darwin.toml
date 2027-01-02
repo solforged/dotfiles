@@ -36,7 +36,9 @@ owner = "root"
 group = "wheel"
 mode = "0644"
 os = ["macos"]
-on_change = "sudo sshd -t"
+# Use `sshd -G` (config parse only) rather than `sshd -t` so bootstrap succeeds
+# on Macs where Remote Login has never been enabled to generate host keys.
+on_change = { run = "sshd -G >/dev/null", run_as = "root" }
 
 [bootstrap.files."/etc/pf.anchors/dotfiles.ssh-tailnet"]
 source = "pf-ssh-tailnet.anchor"
@@ -44,7 +46,7 @@ owner = "root"
 group = "wheel"
 mode = "0644"
 os = ["macos"]
-on_change = "sudo pfctl -nf /etc/pf.conf && sudo pfctl -a dotfiles.ssh-tailnet -f /etc/pf.anchors/dotfiles.ssh-tailnet"
+on_change = { run = "pfctl -nf /etc/pf.conf && pfctl -a dotfiles.ssh-tailnet -f /etc/pf.anchors/dotfiles.ssh-tailnet", run_as = "root" }
 
 [bootstrap.files."/etc/pf.conf"]
 id = "dotfiles-ssh-tailnet"
@@ -56,7 +58,7 @@ owner = "root"
 group = "wheel"
 mode = "0644"
 os = ["macos"]
-on_change = "sudo pfctl -nf /etc/pf.conf && sudo pfctl -Ef /etc/pf.conf"
+on_change = { run = "pfctl -nf /etc/pf.conf && pfctl -Ef /etc/pf.conf", run_as = "root" }
 
 [bootstrap.macos.launchd.daemons."pf-ssh-tailnet"]
 program = "/sbin/pfctl"

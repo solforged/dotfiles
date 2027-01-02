@@ -41,7 +41,9 @@ owner = "root"
 group = "root"
 mode = "0644"
 os = ["linux"]
-on_change = "sudo sshd -t && sudo systemctl reload-or-try-restart sshd"
+# Use `sshd -G` (config parse only) rather than `sshd -t` so bootstrap succeeds
+# before `sshdgenkeys.service` has generated /etc/ssh/ssh_host_*_key.
+on_change = { run = "sshd -G >/dev/null && systemctl reload-or-try-restart sshd", run_as = "root" }
 
 [bootstrap.linux.firewall]
 backend = "ufw"
