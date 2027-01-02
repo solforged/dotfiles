@@ -98,10 +98,41 @@ if ! ssh-keygen -lf "$tmp_file" >/dev/null 2>&1; then
   exit 1
 fi
 
+sync_allowed_signers() {
+  local source_keys="$1"
+  local git_email=""
+  git_email="$(git config --get user.email 2>/dev/null || true)"
+  if [[ -z "$git_email" ]]; then
+    return 0
+  fi
+
+  local tmp_signers=""
+  tmp_signers="$(mktemp "$HOME/.ssh/.allowed_signers.XXXXXX")"
+  chmod 0644 "$tmp_signers"
+
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    local ktype kblob _rest
+    read -r ktype kblob _rest <<<"$line"
+    [[ -n "${ktype:-}" && -n "${kblob:-}" ]] || continue
+    printf '%s %s %s\n' "$git_email" "$ktype" "$kblob" >>"$tmp_signers"
+  done <"$source_keys"
+
+  local signers_target="$HOME/.ssh/allowed_signers"
+  if [[ -f "$signers_target" ]] && cmp -s "$tmp_signers" "$signers_target"; then
+    rm -f -- "$tmp_signers"
+    return 0
+  fi
+
+  mv "$tmp_signers" "$signers_target"
+  chmod 0644 "$signers_target"
+  printf 'ssh-sync-keys: updated %s (%d key(s) for %s)\n' "$signers_target" "$valid_count" "$git_email"
+}
+
 target="$HOME/.ssh/authorized_keys"
 if [[ -f "$target" ]] && cmp -s "$tmp_file" "$target"; then
   chmod 0600 "$target"
   printf 'ssh-sync-keys: %s already up to date (%d key(s))\n' "$target" "$valid_count"
+  sync_allowed_signers "$target"
   exit 0
 fi
 
@@ -115,3 +146,4 @@ mv "$tmp_file" "$target"
 chmod 0600 "$target"
 trap - EXIT
 printf 'ssh-sync-keys: updated %s (%d key(s))\n' "$target" "$valid_count"
+sync_allowed_signers "$target"

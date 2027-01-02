@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Global Git pre-push guardrail (runs across all repos via Git 2.54+ [hook "push-guard"]).
 #
-# Enforces two hard-blocking checks on every push:
+# Enforces three hard-blocking checks on every push:
 #   1. Blocks force-pushes (non-fast-forward updates) and deletions on main/master.
-#   2. Scans outgoing commits with `gitleaks` for leaked secrets.
+#   2. Requires outgoing commits committed by user.email to be signed (when
+#      user.signingkey is configured on this host).
+#   3. Scans outgoing commits with `gitleaks` for leaked secrets.
 #
 # Escape hatches:
 #   GIT_PUSH_GUARD_SKIP=1       Skip all push-guard checks
 #   GIT_PUSH_FORCE_MAIN_SKIP=1  Allow force-push/deletion on main/master
+#   GIT_PUSH_SIGN_SKIP=1        Allow pushing unsigned commits
 #   GIT_PUSH_GITLEAKS_SKIP=1    Skip gitleaks secret scan
 
 set -euo pipefail
@@ -18,6 +21,18 @@ fi
 
 is_zero_oid() {
   [[ ! "$1" =~ [^0] ]]
+}
+
+to_lower() {
+  printf '%s' "$1" | tr '[:upper:]' '[:lower:]'
+}
+
+commit_is_signed() {
+  git cat-file commit "$1" 2>/dev/null | awk '
+    /^$/ { exit }
+    /^gpgsig / { found = 1; exit }
+    END { exit(found ? 0 : 1) }
+  '
 }
 
 find_gitleaks() {
@@ -97,7 +112,62 @@ if [[ "${GIT_PUSH_FORCE_MAIN_SKIP:-0}" != "1" ]]; then
   done
 fi
 
-# 2. Hard-block pushes when gitleaks finds secrets in outgoing commits
+# 2. Hard-block pushing unsigned commits committed by user.email (when user.signingkey is set)
+if [[ "${GIT_PUSH_SIGN_SKIP:-0}" != "1" ]]; then
+  signing_key="$(git config --get user.signingkey 2>/dev/null || true)"
+  if [[ -n "$signing_key" ]]; then
+    user_email="$(to_lower "$(git config --get user.email 2>/dev/null || true)")"
+    unsigned_lines=()
+    first_base=""
+
+    for ((i = 0; i < ${#local_refs[@]}; i++)); do
+      lsha="${local_shas[i]}"
+      rsha="${remote_shas[i]}"
+
+      if is_zero_oid "$lsha"; then
+        continue
+      fi
+      if ! is_zero_oid "$rsha" && [[ "$rsha" == "$lsha" ]]; then
+        continue
+      fi
+
+      rev_args=()
+      if ! is_zero_oid "$rsha" && git cat-file -e "${rsha}^{commit}" 2>/dev/null && git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+        rev_args=("${rsha}..${lsha}")
+        [[ -z "$first_base" ]] && first_base="$(git rev-parse --short "$rsha" 2>/dev/null || printf '%s' "$rsha")"
+      else
+        rev_args=("$lsha" --not --remotes)
+      fi
+
+      while IFS=$'\t' read -r sha cemail subject; do
+        [[ -n "${sha:-}" ]] || continue
+        if [[ -n "$user_email" && "$(to_lower "$cemail")" != "$user_email" ]]; then
+          continue
+        fi
+        if ! commit_is_signed "$sha"; then
+          short_sha="$(git rev-parse --short "$sha" 2>/dev/null || printf '%s' "${sha:0:7}")"
+          unsigned_lines+=("${short_sha} ${subject}")
+        fi
+      done < <(git log --format='%H%x09%ce%x09%s' "${rev_args[@]}" 2>/dev/null || true)
+    done
+
+    if ((${#unsigned_lines[@]} > 0)); then
+      printf '%spush-guard:%s blocked push containing %d unsigned commit(s):\n' "$c_err" "$c_reset" "${#unsigned_lines[@]}" >&2
+      for entry in "${unsigned_lines[@]}"; do
+        printf '  %s\n' "$entry" >&2
+      done
+      if [[ -n "$first_base" ]]; then
+        printf '%s  sign with: git rebase --exec "git commit --amend --no-edit -S" %s%s\n' "$c_dim" "$first_base" "$c_reset" >&2
+      else
+        printf '%s  sign with: git rebase --exec "git commit --amend --no-edit -S" <base>%s\n' "$c_dim" "$c_reset" >&2
+      fi
+      printf '%s  (or override intentionally with GIT_PUSH_SIGN_SKIP=1)%s\n' "$c_dim" "$c_reset" >&2
+      exit 1
+    fi
+  fi
+fi
+
+# 3. Hard-block pushes when gitleaks finds secrets in outgoing commits
 if [[ "${GIT_PUSH_GITLEAKS_SKIP:-0}" != "1" ]]; then
   gitleaks_bin="$(find_gitleaks || true)"
   if [[ -z "$gitleaks_bin" ]]; then

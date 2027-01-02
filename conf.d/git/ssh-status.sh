@@ -91,6 +91,12 @@ done
 
 printf '\n==> Git Policy & Push Guardrails\n'
 printf '  %-18s %s\n' "commit.gpgsign:" "$(git config --get commit.gpgsign 2>/dev/null || printf '<unset>')"
+printf '  %-18s %s\n' "user.signingkey:" "$(git config --get user.signingkey 2>/dev/null || printf '<unset>')"
+printf '  %-18s %s\n' "gpg.ssh.program:" "$(git config --get gpg.ssh.program 2>/dev/null || printf '<unset>')"
+if [[ -r "$HOME/.ssh/allowed_signers" ]]; then
+  signer_count="$(grep -cvE '^[[:space:]]*(#|$)' "$HOME/.ssh/allowed_signers" || true)"
+  printf '  %-18s %s key(s) in %s\n' "allowed_signers:" "$signer_count" "$HOME/.ssh/allowed_signers"
+fi
 printf '  %-18s %s\n' "push-guard hook:" "$(git config --get hook.push-guard.command 2>/dev/null || printf '<unset>')"
 printf '  %-18s %s\n' "gitleaks:" "$(command -v gitleaks 2>/dev/null || printf 'MISSING')"
 

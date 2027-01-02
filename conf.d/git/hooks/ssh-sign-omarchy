@@ -1,0 +1,11 @@
+#!/bin/sh
+# Git gpg.ssh.program wrapper for Omarchy Linux TPM 2.0 (`ssh-tpm-agent`) keys.
+# Guarantees ssh-keygen finds ssh-tpm-agent.sock even inside GUI apps that do
+# not inherit SSH_AUTH_SOCK from interactive shells.
+
+set -eu
+
+if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "${XDG_RUNTIME_DIR}/ssh-tpm-agent.sock" ]; then
+  export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/ssh-tpm-agent.sock"
+fi
+exec ssh-keygen "$@"

@@ -95,18 +95,25 @@ tier1_pub="$(<"$tier1_pub_file")"
 tier2_pub="$(<"$tier2_pub_file")"
 tier1_blob="$(awk '{print $2}' "$tier1_pub_file")"
 
-# 3. Register Tier-1 SSH key on GitHub when gh is logged in
+# 3. Register Tier-1 SSH key on GitHub for both authentication and commit signing
 if ((no_github == 0)); then
   if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    if grep -Fq "$tier1_blob" < <(gh ssh-key list 2>/dev/null); then
-      printf '\n==> GitHub: Tier-1 SSH key already registered.\n'
-    else
-      printf '\n==> GitHub: uploading Tier-1 authentication key (%s-tier1)...\n' "$host_short"
-      gh ssh-key add "$tier1_pub_file" --title "${host_short}-tier1" --type authentication
-    fi
+    gh_keys="$(gh ssh-key list 2>/dev/null || true)"
+    for key_type in authentication signing; do
+      if awk -F'\t' -v blob="$tier1_blob" -v ktype="$key_type" '
+        $5 == ktype && index($2, blob) > 0 { found = 1 }
+        END { exit(found ? 0 : 1) }
+      ' <<<"$gh_keys"; then
+        printf '\n==> GitHub: Tier-1 %s key already registered.\n' "$key_type"
+      else
+        printf '\n==> GitHub: uploading Tier-1 %s key (%s-tier1)...\n' "$key_type" "$host_short"
+        gh ssh-key add "$tier1_pub_file" --title "${host_short}-tier1" --type "$key_type"
+      fi
+    done
   else
     printf '\n==> GitHub: gh not authenticated yet; after "gh auth login", run:\n'
     printf '  gh ssh-key add %s --title "%s-tier1" --type authentication\n' "$tier1_pub_file" "$host_short"
+    printf '  gh ssh-key add %s --title "%s-tier1" --type signing\n' "$tier1_pub_file" "$host_short"
   fi
 fi
 

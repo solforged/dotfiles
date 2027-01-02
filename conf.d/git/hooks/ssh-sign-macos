@@ -1,0 +1,9 @@
+#!/bin/sh
+# Git gpg.ssh.program wrapper for macOS Secure Enclave (`sc_auth`) keys.
+# `ssh-keygen -Y sign` does not read ~/.ssh/config, so export SSH_SK_PROVIDER
+# explicitly so zero-prompt signing works in terminals, SSH, and GUI apps.
+
+set -eu
+
+export SSH_SK_PROVIDER="${SSH_SK_PROVIDER:-/usr/lib/ssh-keychain.dylib}"
+exec /usr/bin/ssh-keygen "$@"

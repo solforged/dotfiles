@@ -56,7 +56,7 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 |---|---|
 | `conf.d/bash/` | Cross-platform Bash, `[env]`, `[shell_alias]`, Starship, Atuin (local-only), `fnox` activation, Readline `inputrc` |
 | `conf.d/fnox/` | jdx `fnox` secrets manager (`packslip:`) + global Vaultwarden/Bitwarden (`bw`) provider scaffold (`~/.config/fnox/config.toml`) |
-| `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, zero-prompt local commits with optional `~/.config/git/signing.conf`), native Git 2.54+ global commit-style soft-warn hook (`committed` + 50/72 & 1–2 paragraph bias) and `pre-push` guardrail (`gitleaks` secret scan + `main`/`master` force-push block), global `hk` hook shim + `~/.config/hk/config.pkl`, hardware-backed two-tier SSH configs (`sc_auth` Secure Enclave on macOS, `ssh-tpm-agent` on Omarchy, `nineveh-breakglass` YubiKey), Day-0-safe `authorized_keys` sync, and `host:enroll` / `host:admit` / `ssh:*` tasks |
+| `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, zero-prompt Tier-1 hardware commit signing via `~/.config/git/signing-host.conf` with per-repo overrides in `~/.config/git/signing.conf`), native Git 2.54+ global commit-style soft-warn hook (`committed` + 50/72 & 1–2 paragraph bias) and `pre-push` guardrail (`gitleaks` secret scan, signed-commit gate, and `main`/`master` force-push block), global `hk` hook shim + `~/.config/hk/config.pkl`, hardware-backed two-tier SSH configs (`sc_auth` Secure Enclave on macOS, `ssh-tpm-agent` on Omarchy, `nineveh-breakglass` YubiKey), Day-0-safe `authorized_keys` + `allowed_signers` sync, and `host:*` / `ssh:*` / `gh:enforce-repo` tasks |
 | `conf.d/neovim/` | LazyVim base (leaves `theme.lua` to Omarchy on Linux; sets Tokyo Night on macOS & NAS) |
 | `conf.d/tui/` | Mise-first CLI/TUI tools & linters (`ripgrep`, `fd`, `bat`, `eza`, `jq`, `gh`, `jj`, `starship`, `zoxide`, `fzf`, `delta`, `lazygit`, `yazi`, `btop`, `atuin`, `navi`, `tealdeer`, `moor` pager via OS overlays, `shellcheck`, `shfmt`, `taplo`, `stylua`, `actionlint`, `typos`) and curated cheatsheets |
 
@@ -132,7 +132,8 @@ mise -E cursor bootstrap unapply
 | `mise run update` | OS-safe update (`omarchy`: skips pacman to respect Omarchy's guard; `macos`/`nas`: updates tools & packages) |
 | `mise vars prompt && mise dot apply` | Set or update per-machine Git name and email |
 | `mise run host:enroll` / `host:admit` | Enroll a new workstation (`workstations-age.txt` + hardware SSH keys + GitHub key) and admit it into `fnox.toml` |
-| `mise run ssh:setup` / `ssh:sync-keys` / `ssh:status` | Provision hardware SSH keys, sync `~/.ssh/authorized_keys`, or audit SSH hardening and push guardrails |
+| `mise run ssh:setup` / `ssh:sync-keys` / `ssh:status` | Provision hardware SSH keys & zero-prompt commit signing, sync `~/.ssh/authorized_keys` + `allowed_signers`, or audit SSH hardening and push guardrails |
+| `mise run gh:enforce-repo` | Apply GitHub default-branch Ruleset (no force-push, linear history), rebase-only merge settings, and secret scanning (`--dry-run`, `--all`, `--require-pr`) |
 | `mise skills sync` | Sync `mise`'s built-in skill and any declared `[skills]` into coding agent directories |
 | `mise run nas:plan` / `nas:deploy` | Dry-run or push/converge `nineveh` over SSH via `mise bootstrap remote` (requires `nas-client`) |
 | `mise run nas:mount` | Trigger Linux CIFS automounts or open `nineveh` SMB shares in macOS Finder (requires `nas-client`) |
@@ -144,7 +145,7 @@ mise -E cursor bootstrap unapply
 
 - **Native Git 2.54+ config hooks** (`[hook "..."]` in `conf.d/git/config.tmpl`, paired with `brew:git` on macOS) run globally across every repository without overriding per-repo `.git/hooks/`:
   - `commit-style` (`~/.config/git/hooks/check-commit-msg`) soft-warns on non-imperative titles, titles over 50/72 chars, trailing periods, missing blank lines, body lines over 72 chars, or bodies exceeding 2 paragraphs. Set `GIT_COMMIT_STYLE_STRICT=1` to hard-reject, or `GIT_COMMIT_STYLE_SKIP=1` to skip.
-  - `push-guard` (`~/.config/git/hooks/check-push`) runs across every repository on `pre-push`, hard-blocking force-pushes or deletions on `main`/`master` and blocking outgoing commits flagged by `gitleaks`. Override explicitly with `GIT_PUSH_GUARD_SKIP=1` (`GIT_PUSH_FORCE_MAIN_SKIP=1` or `GIT_PUSH_GITLEAKS_SKIP=1`).
+  - `push-guard` (`~/.config/git/hooks/check-push`) runs across every repository on `pre-push`, hard-blocking force-pushes or deletions on `main`/`master`, requiring outgoing commits by `user.email` to be signed when `user.signingkey` is set, and blocking outgoing commits flagged by `gitleaks`. Override explicitly with `GIT_PUSH_GUARD_SKIP=1` (`GIT_PUSH_FORCE_MAIN_SKIP=1`, `GIT_PUSH_SIGN_SKIP=1`, or `GIT_PUSH_GITLEAKS_SKIP=1`).
   - `hk-*` (`~/.config/git/hooks/run-hk`) runs `mise x -- hk run <hook>` in any repo with an `hk.pkl` (including `~/.config/mise/hk.pkl`) and no-ops silently everywhere else.
 - **`packslip` provenance**: `hk`, `fnox`, and `usage` install through `mise`'s built-in `packslip:` backend with Sigstore verification, pinned signers (`mise packslip pins`), and shell completions (`packslip.compinit = true`).
 

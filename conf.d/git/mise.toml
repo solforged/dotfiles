@@ -48,3 +48,7 @@ run = 'bash "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/g
 [tasks."ssh:status"]
 description = "Audit hardware SSH keys, ControlMaster sockets, sshd hardening, and Git push guardrails"
 run = 'bash "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/git/ssh-status.sh"'
+
+[tasks."gh:enforce-repo"]
+description = "Apply default-branch GitHub Ruleset (no force-push, linear history), merge policy, and secret scanning"
+run = 'bash "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/git/gh-enforce-repo.sh"'

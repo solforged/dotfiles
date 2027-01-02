@@ -3,6 +3,7 @@
 
 [dotfiles]
 "~/.ssh/config.d/10-workstation.conf" = { source = "ssh-macos.conf", mode = "copy", permissions = "0600" }
+"~/.config/git/hooks/ssh-sign" = { source = "hooks/ssh-sign-macos", mode = "copy", permissions = "0755" }
 
 # Sync ~/.ssh/authorized_keys from WORKSTATION_SSH_AUTHORIZED_KEYS once enrolled
 # (gracefully skips on Day-0 before `mise run host:enroll`).

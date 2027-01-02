@@ -5,11 +5,14 @@
 	name = {{ vars.git_name }}
 	email = {{ vars.git_email }}
 
-# Commit signing is intentionally disabled by default so local commits, rebases,
-# and coding agents stay zero-friction. To opt in for specific directories or
-# orgs, add [includeIf "gitdir:~/Work/"] rules in ~/.config/git/signing.conf.
+# Day-0 default leaves commit signing off until `mise run ssh:setup` / `host:enroll`
+# writes ~/.config/git/signing-host.conf with this host's zero-prompt Tier-1 hardware
+# key. Add per-repo/org overrides (`[includeIf "gitdir:..."]`) in ~/.config/git/signing.conf.
 [gpg]
 	format = ssh
+
+[gpg "ssh"]
+	allowedSignersFile = ~/.ssh/allowed_signers
 
 [commit]
 	gpgsign = false
@@ -102,7 +105,11 @@
 	event = prepare-commit-msg
 	command = ~/.config/git/hooks/run-hk prepare-commit-msg
 
-# Optional per-repo/org commit signing opt-ins (`[includeIf "gitdir:..."]`)
+# Host-provisioned Tier-1 hardware commit signing (written by `mise run ssh:setup`)
+[include]
+	path = ~/.config/git/signing-host.conf
+
+# Optional per-repo/org commit signing overrides (`[includeIf "gitdir:..."]`)
 [include]
 	path = ~/.config/git/signing.conf
 
