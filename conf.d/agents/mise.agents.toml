@@ -15,20 +15,23 @@
 AGY_CLI_AUTO_COMPACT_OVERRIDE = "500K"
 
 [tools]
-claude = "latest"
-codex = "latest"
-gemini = "latest"
-grok = "latest"
-opencode = "latest"
-pi = "latest"
+claude = { version = "latest", minimum_release_age = "0s" }
+codex = { version = "latest", minimum_release_age = "0s" }
+gemini = { version = "latest", minimum_release_age = "0s" }
+grok = { version = "latest", minimum_release_age = "0s" }
+oh-my-pi = { version = "latest", minimum_release_age = "0s" }
+opencode = { version = "latest", minimum_release_age = "0s" }
+pi = { version = "latest", minimum_release_age = "0s" }
+"github:stencil-hq/ovnfs" = { version = "latest", minimum_release_age = "0s" }
 
 # Declare external GitHub agent skills here (or run `mise skills add <url>`):
 # [skills]
 # example = "github:owner/repo"
 
 [dotfiles]
-# Canonical cross-agent instructions
+# Canonical cross-agent instructions (OMP isn't managed by Omarchy, so link on both OSes)
 "~/.agents/AGENTS.md" = { source = "AGENTS.md", mode = "symlink" }
+"~/.omp/agent/AGENTS.md" = { source = "AGENTS.md", mode = "symlink" }
 
 # Replicate Omarchy's per-harness AGENTS.md symlinks on macOS
 "~/.claude/CLAUDE.md" = { source = "AGENTS.md", mode = "symlink", variants = [{ os = "macos" }] }
@@ -43,6 +46,7 @@ pi = "latest"
 "~/.claude/skills" = { source = "skills", mode = "symlink-each" }
 "~/.codex/skills" = { source = "skills", mode = "symlink-each" }
 "~/.gemini/config/skills" = { source = "skills", mode = "symlink-each" }
+"~/.omp/agent/skills" = { source = "skills", mode = "symlink-each" }
 
 # Cross-harness hook/statusline scripts (Vale + LLMTics live in mise.vale.toml)
 "~/.local/bin/agent-vale-post-edit" = { source = "hooks/vale-post-edit.mjs", mode = "copy", permissions = "0755" }
@@ -59,3 +63,6 @@ pi = "latest"
 "~/.gemini/config/hooks.json/dotfiles" = { source = "agy-hooks.json", merge = true }
 "~/.gemini/config/mcp_config.json/dotfiles" = { source = "agy-mcp.json", merge = true }
 "~/.config/opencode/opencode.json/dotfiles" = { source = "opencode.json", merge = true }
+"~/.omp/agent/config.yml/dotfiles" = { source = "omp-config.yml", merge = true }
+"~/.omp/agent/config.yml/presets" = { source = "omp-presets.yml", merge = "missing" }
+"~/.omp/agent/mcp.json/dotfiles" = { source = "omp-mcp.json", merge = true }

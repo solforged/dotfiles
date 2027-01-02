@@ -1,0 +1,16 @@
+# Starter model preset for Oh My Pi (~/.omp/agent/config.yml, merged with
+# merge = "missing" so local /modelpreset edits remain untouched).
+
+modelPreset: stencil
+
+modelPresets:
+  stencil:
+    modelRoles:
+      default: stencil/google/gemini-4-neon
+      plan: stencil/google/gemini-4-neon
+      slow: stencil/google/gemini-4-neon
+      task: stencil/deepseek/deepseek-v4.1-flash
+      smol: stencil/deepseek/deepseek-v4.1-flash
+      commit: stencil/deepseek/deepseek-v4.1-flash
+      memory: stencil/deepseek/deepseek-v4.1-flash
+      judge: stencil/jev-latest

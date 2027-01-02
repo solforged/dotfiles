@@ -1,4 +1,4 @@
-# macOS overlay for conf.d/tern (Application Support paths & bundled CLI PATH).
+# macOS overlay for conf.d/tern (Application Support paths & Tern.app CLI PATH).
 
 [dotfiles]
 "~/Library/Application Support/Tern/settings.json/dotfiles" = { source = "settings.json", merge = true }

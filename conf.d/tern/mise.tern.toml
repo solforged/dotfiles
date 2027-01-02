@@ -1,6 +1,6 @@
 # Toggleable Tern terminal module (cross-platform macOS + Omarchy Linux).
 # Installs native auto-updating Tern via Homebrew cask on macOS or AUR on Arch/Omarchy,
-# merges non-destructive settings, links themes, and puts Tern's bundled CLIs on PATH.
+# merges non-destructive settings, links themes, and puts Tern.app's CLI on PATH on macOS.
 
 [bootstrap.packages]
 "brew-cask:stencil-tern" = { version = "latest", os = ["macos"] }

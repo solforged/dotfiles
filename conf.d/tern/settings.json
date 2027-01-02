@@ -1,6 +1,21 @@
 {
   "auto_update": true,
   "crash_reports": false,
+  "font_size": 12,
+  "ui_font_size": 13,
+  "font_family": "JetBrainsMono Nerd Font Mono",
+  "font_family_bold": "JetBrainsMono Nerd Font Mono",
+  "font_family_italic": "JetBrainsMono Nerd Font Mono",
+  "font_family_bold_italic": "JetBrainsMono Nerd Font Mono",
+  "code_font": "JetBrainsMono Nerd Font Mono",
+  "files": {
+    "edit_predictions": true,
+    "vim_mode": true
+  },
+  "agents": {
+    "auto_acp": true,
+    "feedback_mcp": true
+  },
   "keybinds": {
     "alt+h": "focus_pane:left",
     "alt+j": "focus_pane:down",
