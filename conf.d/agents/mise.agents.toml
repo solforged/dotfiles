@@ -47,6 +47,7 @@ pi = { version = "latest", minimum_release_age = "0s" }
 "~/.codex/skills" = { source = "skills", mode = "symlink-each" }
 "~/.gemini/config/skills" = { source = "skills", mode = "symlink-each" }
 "~/.omp/agent/skills" = { source = "skills", mode = "symlink-each" }
+"~/.omp/agent/commands/grill.md" = { source = "skills/grill/SKILL.md", mode = "symlink" }
 
 # Cross-harness hook/statusline scripts (Vale + LLMTics live in mise.vale.toml)
 "~/.local/bin/agent-vale-post-edit" = { source = "hooks/vale-post-edit.mjs", mode = "copy", permissions = "0755" }

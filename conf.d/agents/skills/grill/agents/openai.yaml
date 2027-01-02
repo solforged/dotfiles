@@ -1,0 +1,5 @@
+interface:
+  display_name: "Grill"
+  short_description: "Interrogate a proposal before writing code"
+policy:
+  allow_implicit_invocation: false
