@@ -7,7 +7,11 @@ level: warning
 nonword: true
 tokens:
   - '\b[Hh]ere(?:''|’)s the (?:thing|kicker|catch|deal|twist|key|rub|trick)\b'
+  - '\b[Hh]ere(?:''|’)s (?:the part|what) (?:that )?(?:surprises|matters|nobody|most people)\b'
+  - '\b[Tt]he (?:part|thing) nobody talks about\b'
   - '\b(?:[Tt]he )?(?:[Ss]hort|[Hh]onest|[Rr]eal|[Ss]imple|[Uu]ncomfortable|[Bb]oring|[Cc]lean) (?:answer|version|truth|fix|part|reason)(?: is)?:'
   - '\b(?:[Bb]ottom line|[Tt]he upshot|[Tt]he catch|[Tt]he kicker|[Tt]he trick|[Tt]he punchline|[Tt]he twist|[Tt]he tell|[Tt]he irony)(?: is)?:'
   - '(?:^|[.!?]\s+)The (?:\w+ ){0,2}\w+\? [A-Z]'
   - '\bThat(?:''|’)s the (?:whole )?(?:trick|tell|unlock|move)\.'
+  - '(?<=^|[.!?]\s)Why\? Because\b'
+  - '(?<=^|[.!?]\s)Sound familiar\?'

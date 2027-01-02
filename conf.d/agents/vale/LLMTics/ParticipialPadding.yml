@@ -1,0 +1,13 @@
+# Trailing participial clauses tacked onto the end of a sentence to
+# announce significance or summarize an effect already stated
+# (Wikipedia "Signs of AI writing" superficial -ing analyses;
+# Pangram/Mnemosyne 2026). Scoped tightly to avoid flagging genuine
+# causal clauses like "runs with set -e, ensuring non-zero exits fail."
+extends: existence
+message: "Participial padding: '%s'. Cut the trailing summary clause or state the concrete effect."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - ',\s+(?:highlighting|underscoring|reflecting|fostering|showcasing|symbolizing|illustrating|reinforcing|paving the way for|serving as a testament|making it (?:easy|easier|simple|simpler) to)\b'
+  - ',\s+(?:ensuring|enabling|allowing) (?:you|teams|users|developers|organizations) to\b'

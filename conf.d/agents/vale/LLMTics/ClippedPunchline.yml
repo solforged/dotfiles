@@ -10,5 +10,5 @@ level: warning
 scope: paragraph
 nonword: true
 tokens:
-  - '(?:^|[.!?] )[A-Z][\w’''-]*(?: [\w’''-]+){1,9}\. (?:It|Its|They|Their|The|That|This|What|Each|Neither|None|Nothing|Both|One|Two|Three)(?: [\w’''-]+){1,9}\.$'
-  - '(?:^|[.!?] )(?!(?:In|On|At|After|Before|By|When|As|If|For|Since|While|Once|Then|Until|From|During|Under|With|Without|To) )(?![^.]* (?:is|are|was|were|be|has|have|had) )[A-Z][\w’''-]*(?: [\w’''-]+){0,3}, (?:\w+ )?\w+ed(?: \w+)?\.'
+  - '(?<=^|[.!?] )[A-Z][\w’''-]*(?: [\w’''-]+){1,9}\. (?:It|Its|They|Their|The|That|This|What|Each|Neither|None|Nothing|Both|One|Two|Three)(?: [\w’''-]+){1,9}\.$'
+  - '(?<=^|[.!?] )(?!(?:In|On|At|After|Before|By|When|As|If|For|Since|While|Once|Then|Until|From|During|Under|With|Without|To|First|Second|Third|Next|Finally|Otherwise|Instead|Still|Also|However|Here|There|Now|Yes|No|Sure|Wait|Note)\b)(?![^.]* (?:is|are|was|were|be|has|have|had)\b)[A-Z][\w’''-]*(?: [\w’''-]+){0,3}, (?:\w+ )?(?:\w+ed|broken|built|caught|chosen|done|drawn|driven|forgotten|frozen|given|gone|grown|held|hidden|kept|known|laid|left|lost|made|paid|proven|seen|sent|shown|spoken|stolen|taken|thrown|told|worn|written)(?: [\w’''-]+){0,3}\.'

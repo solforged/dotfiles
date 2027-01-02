@@ -7,4 +7,4 @@ message: "Arrow in prose: '%s'. Write the verb (becomes, calls, leads to)."
 level: suggestion
 nonword: true
 tokens:
-  - '\b[a-z][\w-]*\s*(?:→|⇒|->|=>)\s*[a-z]'
+  - '\b[a-z][\w-]*\s*(?:→|⇒|->|=>)\s*[a-z][\w-]*'

@@ -46,13 +46,14 @@ jobs:
           shellcheck -s sh install.sh conf.d/git/hooks/run-hk conf.d/nas-downloads/ts-qbit-entrypoint.sh
           shellcheck -s bash -e SC1090,SC1091 conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg conf.d/nas-base/*.sh conf.d/nas-photos/*.sh conf.d/nas-vault/*.sh
 
-      - name: Run hk linters
+      - name: Run hk linters and Vale rule tests
         env:
           MISE_CONFIG_DIR: ${{ github.workspace }}
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         run: |
-          mise install hk jq shellcheck shfmt taplo stylua actionlint gitleaks typos
+          mise install hk jq shellcheck shfmt taplo stylua actionlint gitleaks typos vale@latest
           mise x -- hk check --all
+          mise x -- vale test --coverage conf.d/agents/vale/LLMTics
 
   macos:
     name: Validate on macOS (macos & macos-lite)

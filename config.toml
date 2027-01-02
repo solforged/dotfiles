@@ -89,6 +89,10 @@ else
 fi
 echo "==> Running Bash abbreviation & Readline tests"
 bash conf.d/bash/abbr.test.bash
+if command -v vale >/dev/null 2>&1; then
+  echo "==> Running Vale LLMTics rule tests"
+  vale test --coverage conf.d/agents/vale/LLMTics
+fi
 """
 
 [tasks.fix]

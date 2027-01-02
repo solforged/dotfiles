@@ -29,6 +29,11 @@ local linters = new Mapping {
     exclude = List("conf.d/cursor/keybindings.json")
     check = "jq empty {{files}}"
   }
+
+  ["vale"] {
+    glob = List("**/*.md")
+    check = "if ! command -v vale >/dev/null 2>&1; then [ -n \"${CI:-}\" ] && { echo 'vale missing in CI' >&2; exit 1; } || exit 0; fi; out=$(vale --minAlertLevel=warning --no-skip --output=line {{files}}) && [ -z \"$out\" ] || { printf '%s\\n' \"$out\" >&2; exit 1; }"
+  }
 }
 
 hooks {

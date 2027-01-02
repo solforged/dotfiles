@@ -1,0 +1,308 @@
+# Precision and coverage test suite for LLMTics rules.
+# Run with: vale test --coverage conf.d/agents/vale/LLMTics
+
+# --- Error-level rules ---
+
+- name: ChatResidue flags assistant leftovers and tie-backs
+  rule: ChatResidue.yml
+  input: |
+    Great question! I'd be happy to help.
+    So, to answer your question, the cache expires after five minutes.
+  contains:
+    - "LLMTics.ChatResidue"
+    - "'Great question'"
+    - "'So, to answer your question'"
+
+- name: ChatResidue leaves plain engineering answers alone
+  rule: ChatResidue.yml
+  input: |
+    The cache expires after five minutes unless `TTL` is set to zero.
+  want: ""
+
+# --- Warning-level structural and epistemic rules ---
+
+- name: NegativeParallelism flags classic, reverse, and GPT-6/Opus 5 frames
+  rule: NegativeParallelism.yml
+  input: |
+    It's not just a cache, it's a write-ahead log.
+    The migration feels less like a refactor and more like a rewrite.
+    The planner is not simply sorting keys.
+    It's a topology, not a genre.
+    The real issue isn't latency.
+    Use a queue rather than relying on retries.
+  contains:
+    - "'It's not just a cache, it's'"
+    - "'less like a refactor and more like'"
+    - "'is not simply'"
+    - "'It's a topology, not a genre.'"
+    - "'The real issue isn't'"
+    - "'rather than relying on'"
+
+- name: NegativeParallelism allows real technical distinctions
+  rule: NegativeParallelism.yml
+  input: |
+    The limit applies to all output tokens, not only thinking tokens.
+    Prefer `edit` rather than rewriting the file.
+  want: ""
+
+- name: Signposting flags Opus 5.5 salience markers, fractal summaries, and wrap-ups
+  rule: Signposting.yml
+  input: |
+    The cache key includes the tenant ID. This matters.
+    The distinction matters.
+    It is worth keeping in mind that reads can race with compaction.
+    In this section, we'll inspect the retry loop.
+    Taken together, the two limits bound memory usage.
+  contains:
+    - "'This matters.'"
+    - "'The distinction matters.'"
+    - "'worth keeping in mind'"
+    - "'In this section, we'll'"
+    - "'Taken together,'"
+
+- name: Signposting allows direct claims and causal explanations
+  rule: Signposting.yml
+  input: |
+    The cache key includes the tenant ID because keys are shared across namespaces.
+    The order of migrations matters when two tables reference each other.
+  want: ""
+
+- name: Punchlines flags setup-then-reveal and rhetorical Q&A
+  rule: Punchlines.yml
+  input: |
+    Here's the catch: the lock never releases on timeout.
+    Here's the part that surprises most teams.
+    Why? Because the worker never drains its buffer.
+    Sound familiar?
+  contains:
+    - "'Here's the catch'"
+    - "'Here's the part that surprises'"
+    - "'Why? Because'"
+    - "'Sound familiar?'"
+
+- name: ClippedPunchline flags balanced closes and participial taglines (regular and irregular)
+  rule: ClippedPunchline.yml
+  input: |
+    The fence says who looks after it. The gate says who may use it.
+
+    One idea, stated once.
+    The bug, caught at compile time.
+    Every rule, written once.
+    The state, gone.
+    Your code, stripped to the bone.
+  contains:
+    - "'The fence says who looks after it. The gate says who may use it.'"
+    - "'One idea, stated once.'"
+    - "'The bug, caught at compile time.'"
+    - "'Every rule, written once.'"
+    - "'The state, gone.'"
+    - "'Your code, stripped to the bone.'"
+
+- name: ClippedPunchline allows imperative steps, discourse openers, and normal clauses
+  rule: ClippedPunchline.yml
+  input: |
+    First, run the script.
+    Next, set the timeout.
+    Otherwise, left unchanged.
+    In practice, built for speed.
+    When enabled, written to disk.
+    The parser reads each line and writes the result.
+  want: ""
+
+- name: Staccato flags runs of three or more short sentences
+  rule: Staccato.yml
+  input: |
+    Not a detail. A design decision. Ship it.
+  contains:
+    - "LLMTics.Staccato"
+
+- name: Staccato leaves normal prose and fenced code alone
+  rule: Staccato.yml
+  input: |
+    The parser reads each line and validates the header before opening the output stream.
+
+    ```text
+    Step one. Step two. Step three.
+    ```
+  want: ""
+
+- name: EmDash flags stacked dashes in one paragraph
+  rule: EmDash.yml
+  input: |
+    The parser — written in 2021 — still handles v1 — and v2 — without copies.
+  contains:
+    - "LLMTics.EmDash"
+
+- name: EmDash allows a single parenthetical pair
+  rule: EmDash.yml
+  input: |
+    The parser — written in 2021 — still handles v1 without copies.
+  want: ""
+
+- name: EpistemicShortcuts flags unnamed authority and brochure puffery
+  rule: EpistemicShortcuts.yml
+  input: |
+    Experts agree that this blazingly fast, rock-solid cache unlocks the full power of your stack.
+    Needless to say, industry best practices favor stateless workers.
+  contains:
+    - "'Experts agree'"
+    - "'blazingly fast'"
+    - "'rock-solid'"
+    - "'unlocks the full power'"
+    - "'Needless to say'"
+    - "'industry best practices'"
+
+- name: EpistemicShortcuts allows cited facts and concrete engineering claims
+  rule: EpistemicShortcuts.yml
+  input: |
+    Graphite's 2026 study measured 90,000 generated articles across nine models.
+    The benchmark finishes in 4.2 ms with zero heap allocations.
+  want: ""
+
+- name: ParticipialPadding flags superficial trailing -ing clauses
+  rule: ParticipialPadding.yml
+  input: |
+    The script validates every profile, highlighting the importance of reproducible builds.
+    It syncs symlinks atomically, enabling teams to adopt changes safely.
+    The hook exits early on clean files, making it easy to ignore noise.
+  contains:
+    - "', highlighting'"
+    - "', enabling teams to'"
+    - "', making it easy to'"
+
+- name: ParticipialPadding allows concrete technical clauses
+  rule: ParticipialPadding.yml
+  input: |
+    The script runs with `set -e`, ensuring non-zero exits abort the build.
+    Run `vale test`, passing `--coverage` to catch untested rules.
+  want: ""
+
+# --- Suggestion-level rules (covered by --coverage, non-blocking in .vale.ini) ---
+
+- name: Emphasis flags candor and importance inflation at suggestion level
+  rule: Emphasis.yml
+  input: |
+    That config check is load-bearing and genuinely the single most important line.
+    That's the entire diagnosis.
+  contains:
+    - "'load-bearing'"
+    - "'genuinely'"
+    - "'single most'"
+    - "'That's the entire diagnosis'"
+
+- name: Metaphors flags Claude 5.x borrowed metaphors at suggestion level
+  rule: Metaphors.yml
+  input: |
+    This wrapper is a regression wearing a refactor's clothing.
+    Each index earns its counter space by avoiding a table scan.
+    The risk lives in the retry path, and that's the tell.
+    The second clause names the tension directly.
+  contains:
+    - "'wearing a refactor's clothing'"
+    - "'earns its counter space'"
+    - "'risk lives in'"
+    - "'that's the tell'"
+    - "'names the tension'"
+
+- name: Arrows flags prose arrows while allowing UI menu paths
+  rule: Arrows.yml
+  input: |
+    Open Settings → Keys to verify that config -> rebuild runs cleanly.
+  contains:
+    - "'config -> rebuild'"
+
+- name: BoldLeadBullets flags more than three bold-lead list items
+  rule: BoldLeadBullets.yml
+  input: |
+    - **One**: first item
+    - **Two**: second item
+    - **Three**: third item
+    - **Four**: fourth item
+  contains:
+    - "LLMTics.BoldLeadBullets"
+
+- name: HeadingDensity flags thin headings over tiny sections
+  rule: HeadingDensity.yml
+  input: |
+    ## One
+
+    Short note.
+
+    ## Two
+
+    Short note.
+  contains:
+    - "LLMTics.HeadingDensity"
+
+- name: SentenceLength flags sentences over 35 words
+  rule: SentenceLength.yml
+  input: |
+    One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty thirty-one thirty-two thirty-three thirty-four thirty-five thirty-six.
+  contains:
+    - "LLMTics.SentenceLength"
+
+- name: Length flags documents past 1200 prose words at suggestion level
+  rule: Length.yml
+  input: |
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+    word
+  contains:
+    - "LLMTics.Length"
+
+- name: Vocabulary flags older era idioms at suggestion level
+  rule: Vocabulary.yml
+  input: |
+    Let us delve into this fiddly migration to reduce the blast radius.
+  contains:
+    - "'delve'"
+    - "'fiddly'"
+    - "'blast radius'"
+
+# --- Project-level checks (through repo .vale.ini at MinAlertLevel=warning) ---
+
+- name: Project config stays silent on clean engineering prose and bold-lead lists
+  input: |
+    # Module overview
+
+    - **Commits:** One logical change each, with its tests and docs.
+    - **History:** Prefer fast-forwards over merge commits.
+    - **Testing:** Test observable invariants at module boundaries.
+    - **Linting:** Run `mise run lint` before applying changes.
+
+    The limit applies to all output tokens, not only thinking tokens.
+    The script runs with `set -e`, ensuring non-zero exits abort the build.
+  want: ""
+
+- name: Project config skips fenced code blocks containing LLM tics
+  input: |
+    ```markdown
+    Great question! It's not just a cache, it's a paradigm shift.
+    ```
+  want: ""
+
+- name: Project config leaves advisory lexical rules non-blocking
+  input: |
+    That check is genuinely load-bearing and earns its keep.
+  want: ""
+
+- name: Project config blocks on modern Claude and OpenAI structural tells
+  input: |
+    It's a topology, not a genre. This matters.
+    The bug, caught at compile time.
+    The change feels less like a refactor and more like a rewrite, highlighting the importance of clear boundaries.
+  contains:
+    - "LLMTics.NegativeParallelism"
+    - "LLMTics.Signposting"
+    - "LLMTics.ClippedPunchline"
+    - "LLMTics.ParticipialPadding"

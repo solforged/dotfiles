@@ -10,3 +10,5 @@ vale = "latest"
 
 [dotfiles]
 "~/.local/share/vale/styles/LLMTics" = { source = "vale/LLMTics", mode = "symlink" }
+"~/.config/vale/.vale.ini" = { source = "vale/.vale.ini", mode = "symlink" }
+"~/Library/Application Support/vale/.vale.ini" = { source = "vale/.vale.ini", mode = "symlink", variants = [{ os = "macos" }] }

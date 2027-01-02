@@ -1,0 +1,27 @@
+# Unnamed authority, consensus shortcuts, and brochure inflation.
+# Rates or validates a claim without supplying evidence (tropes.fyi
+# vague-attributions, appeal-to-familiarity, promotional-language;
+# Graphite 2026 evaluative adjectives).
+extends: existence
+message: "Epistemic shortcut: '%s'. Cite the source or state the measurable fact."
+level: warning
+ignorecase: true
+tokens:
+  - 'experts (?:agree|argue|say|warn|note|point out)'
+  - 'observers (?:note|point out|say|argue)'
+  - 'industry (?:reports|leaders|best practices)'
+  - 'studies show'
+  - 'as we all know'
+  - 'needless to say'
+  - 'it goes without saying'
+  - 'widely regarded as'
+  - 'blazingly fast'
+  - 'rock[- ]solid'
+  - bulletproof
+  - effortlessly
+  - 'all-in-one solution'
+  - 'game[- ]chang(?:er|ing)'
+  - 'world[- ]class'
+  - 'best[- ]in[- ]class'
+  - 'cutting[- ]edge'
+  - 'unlock(?:s|ing)? the (?:full )?(?:power|potential)'

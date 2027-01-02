@@ -3,6 +3,6 @@
 # prose words only (code is excluded).
 extends: metric
 message: "Over 1,200 words of prose (%s). Cut recaps, restated context, and sections nobody asked for."
-level: warning
+level: suggestion
 formula: words
 condition: "> 1200"

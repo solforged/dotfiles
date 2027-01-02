@@ -14,3 +14,8 @@ tokens:
   - '\bno [\w-]+(?: [\w-]+)?\. no [\w-]+(?: [\w-]+)?\. (?:just|only) \w'
   - '\bnot only\b[^.;!?]{1,60}?\bbut also\b'
   - '\bis more than (?:just )?an? [\w-]+(?: [\w-]+)?(?:,|;|—)\s*it\b'
+  - '\bless like an? [^.;!?]{1,40}?\band more like\b'
+  - '\b(?:is|are|was|were|does|do) not (?:simply|merely)\b'
+  - '\brather than (?:simply|merely|relying on)\b'
+  - '\b(?:it|this|that)(?:(?:''|’)s| is) an? [\w-]+(?: [\w-]+){0,2},\s*not an? [\w-]+(?: [\w-]+){0,2}\.'
+  - '\bthe (?:real )?(?:issue|problem|question|point|risk|difference) isn(?:''|’)t\b'
