@@ -19,7 +19,8 @@ login_shell = "/opt/homebrew/bin/bash"
 "brew:bash-preexec" = { version = "latest", os = ["macos"] }
 "brew:git" = { version = "latest", os = ["macos"] }
 
-# Core macOS GUI applications, Bitwarden/Vaultwarden CLI tooling, & fonts
+# Core macOS GUI applications, Bitwarden/Vaultwarden & Secure Enclave age tooling, & fonts
+"brew:age-plugin-se" = { version = "latest", os = ["macos"] }
 "brew:bitwarden-cli" = { version = "latest", os = ["macos"] }
 "brew-cask:bitwarden" = { version = "latest", os = ["macos"] }
 "brew-cask:brave-browser" = { version = "latest", os = ["macos"] }
@@ -27,8 +28,45 @@ login_shell = "/opt/homebrew/bin/bash"
 "brew-cask:font-jetbrains-mono-nerd-font" = { version = "latest", os = ["macos"] }
 
 [dotfiles]
-# Export Bitwarden's SSH agent socket into launchd so GUI apps (Cursor, etc.) can sign Git commits
-"~/Library/LaunchAgents/com.dotfiles.bitwarden-ssh-agent-env.plist" = { source = "bitwarden-ssh-agent-env.plist", mode = "copy", permissions = "0644" }
+# Remove retired Bitwarden SSH agent LaunchAgent plist (macOS now uses native sc_auth Secure Enclave keys)
+"~/Library/LaunchAgents/com.dotfiles.bitwarden-ssh-agent-env.plist" = { mode = "absent" }
+
+# ------------------------------------------------------------------------------
+# Hardened OpenSSH & tailnet-only PF anchor (launchd ignores ListenAddress on macOS)
+# ------------------------------------------------------------------------------
+[bootstrap.files."/etc/ssh/sshd_config.d/90-workstation.conf"]
+source = "sshd-workstation.conf"
+owner = "root"
+group = "wheel"
+mode = "0644"
+os = ["macos"]
+on_change = "sudo sshd -t"
+
+[bootstrap.files."/etc/pf.anchors/dotfiles.ssh-tailnet"]
+source = "pf-ssh-tailnet.anchor"
+owner = "root"
+group = "wheel"
+mode = "0644"
+os = ["macos"]
+on_change = "sudo pfctl -nf /etc/pf.conf && sudo pfctl -a dotfiles.ssh-tailnet -f /etc/pf.anchors/dotfiles.ssh-tailnet"
+
+[bootstrap.files."/etc/pf.conf"]
+id = "dotfiles-ssh-tailnet"
+block = """
+anchor "dotfiles.ssh-tailnet"
+load anchor "dotfiles.ssh-tailnet" from "/etc/pf.anchors/dotfiles.ssh-tailnet"
+"""
+owner = "root"
+group = "wheel"
+mode = "0644"
+os = ["macos"]
+on_change = "sudo pfctl -nf /etc/pf.conf && sudo pfctl -Ef /etc/pf.conf"
+
+[bootstrap.macos.launchd.daemons."pf-ssh-tailnet"]
+program = "/sbin/pfctl"
+args = ["-Ef", "/etc/pf.conf"]
+run_at_load = true
+requires_paths = ["/etc/pf.anchors/dotfiles.ssh-tailnet"]
 
 # ------------------------------------------------------------------------------
 # Declarative macOS system preferences (Developer essentials)

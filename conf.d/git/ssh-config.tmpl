@@ -1,10 +1,12 @@
 # Rendered by mise from conf.d/git/ssh-config.tmpl
-# Put private hosts (NAS, homelab, work servers) in untracked ~/.ssh/config.local
+# Put private or one-off host overrides in untracked ~/.ssh/config.local
 Include ~/.ssh/config.local
 Include ~/.ssh/config.d/*.conf
 
 Host *
-	AddKeysToAgent yes
+	ForwardAgent no
+	IdentitiesOnly yes
+	AddKeysToAgent no
 	ServerAliveInterval 60
 	ServerAliveCountMax 3
 	Compression yes

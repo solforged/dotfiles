@@ -1,0 +1,11 @@
+# Restrict inbound SSH (TCP/22) on macOS workstations to Tailscale and loopback.
+# Managed by mise (`conf.d/macos/pf-ssh-tailnet.anchor`).
+# Leaves all non-SSH traffic and system anchors untouched.
+
+table <tailscale_v4> const { 100.64.0.0/10 }
+table <tailscale_v6> const { fd7a:115c:a1e0::/48 }
+
+pass in quick on lo0 proto tcp to port 22
+pass in quick inet proto tcp from <tailscale_v4> to any port 22
+pass in quick inet6 proto tcp from <tailscale_v6> to any port 22
+block drop in quick proto tcp to any port 22

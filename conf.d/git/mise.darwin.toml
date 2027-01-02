@@ -1,3 +1,19 @@
-# Bitwarden SSH agent snippet for macOS workstations (copy mode required for 0600 permissions).
+# Hardware-backed two-tier SSH config & Tier-1 authorized_keys for macOS workstations.
+# Copy mode required on ~/.ssh/config.d/*.conf for 0600 permissions.
+
+[bootstrap.secrets.fleet_tier1_ssh_keys]
+env = "FLEET_TIER1_SSH_KEYS"
+fnox = "FLEET_TIER1_SSH_KEYS"
+description = "Tier-1 authorized SSH public keys for personal workstations (encrypted under fnox [providers.workstations])"
+
+[bootstrap.files."~/.ssh/authorized_keys"]
+content = """
+{{ secret(name="fleet_tier1_ssh_keys") }}
+"""
+template = true
+mode = "0600"
+os = ["macos"]
+
 [dotfiles]
-"~/.ssh/config.d/10-bitwarden.conf" = { source = "ssh-bitwarden.conf", mode = "copy", permissions = "0600" }
+"~/.ssh/config.d/10-bitwarden.conf" = { mode = "absent" }
+"~/.ssh/config.d/10-workstation.conf" = { source = "ssh-macos.conf", mode = "copy", permissions = "0600" }

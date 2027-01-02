@@ -1,15 +1,26 @@
-# Multi-recipient post-quantum age (`age1pq1...`) secrets and private topology for this repo.
+# Two-tier post-quantum age (`age1pq1...`) secrets and private topology for this repo.
 # Safe to commit publicly: only public `age1pq1...` recipients and encrypted ciphertext
 # ever belong here (never private keys or plaintext values).
 #
 # All recipients must use native post-quantum `age1pq1...` keys (age v1.4+ default;
 # `age` forbids mixing `age1pq1...` with classical `age1...` or `age1tag1...` keys):
-#   1. Workstation key:        age-keygen -o ~/.config/fnox/age.txt
-#   2. nineveh key (via mise): sudo mise x -- age-keygen -o /etc/mise/fnox-age.txt
-#   3. Offline recovery key:   generate one `age1pq1...` key and record its secret on your offline Emergency Sheet (and Vaultwarden)
-#   4. Add each public recipient to [providers.fleet].recipients and run `fnox reencrypt`.
+#   - [providers.workstations] (`~/.config/fnox/workstations-age.txt`):
+#       Unattended Tier-1 workstation secrets (`FLEET_TIER1_SSH_KEYS`) encrypted to
+#       hyperion, aster, sigil, amarna, and offline recovery. Never grants access to
+#       NAS/Vaultwarden crown jewels.
+#   - [providers.fleet] (`~/.config/fnox/age.txt` or `/etc/mise/fnox-age.txt`):
+#       Tier-2 NAS/Vaultwarden secrets (`NAS_SSH_AUTHORIZED_KEYS`, `VAULTWARDEN_*`,
+#       `NAS_*`, etc.) encrypted strictly to nineveh, amarna, offline recovery (and an
+#       optional Touch-ID-gated deploy identity on hyperion).
 #
-# Required NAS secrets (`fnox set <KEY>`):
+# Provisioning a new workstation Tier-1 age key:
+#   age-keygen -o ~/.config/fnox/workstations-age.txt
+#   Add its public `age1pq1...` recipient to [providers.workstations].recipients and run `fnox reencrypt`.
+#
+# Workstation secrets (`fnox set --provider workstations <KEY>`):
+#   FLEET_TIER1_SSH_KEYS        Newline-separated Tier-1 SSH public keys for workstation ~/.ssh/authorized_keys
+#
+# Required NAS secrets (`fnox set --provider fleet <KEY>`):
 #   TAILNET_DOMAIN              Tailscale MagicDNS domain (e.g. example.ts.net)
 #   NTFY_TOPIC                  ntfy alert topic (e.g. nineveh-alerts)
 #   NAS_SMB_USER_PASSWORD       Samba password for `sol` (shared with nas-client CIFS)
@@ -29,16 +40,27 @@
 #   VAULTWARDEN_PUSH_INSTALLATION_ID   Bitwarden Push Relay Installation ID
 #   VAULTWARDEN_PUSH_INSTALLATION_KEY  Bitwarden Push Relay Installation Key
 #
-# Optional NAS secrets:
-#   NAS_SSH_AUTHORIZED_KEYS     Newline-separated SSH public keys for `sol` (if kept encrypted)
+# Optional NAS secrets (`fnox set --provider fleet <KEY>`):
+#   NAS_SSH_AUTHORIZED_KEYS     Tier-2 SSH public keys for `sol` on nineveh (Touch ID/TPM PIN, neos, YubiKey break-glass)
 
 default_provider = "fleet"
 if_missing = "ignore"
 env = "exec"
 
 [mcp]
-# Keep NAS/Vaultwarden infrastructure secrets out of agent MCP sessions.
-secrets = []
+# Keep NAS/Vaultwarden infrastructure secrets out of agent MCP sessions;
+# allow only explicitly scoped, Touch-ID-gated control-plane keys from global config.
+secrets = ["TAILSCALE_API_KEY"]
+
+[providers.workstations]
+type = "age"
+key_file = "~/.config/fnox/workstations-age.txt"
+recipients = [
+  # amarna (add hyperion, aster, sigil `age1pq1...` recipients as each workstation enrolls)
+  "age1pq1emms4w6924kzsvz90j8xf5zza4gqspxfhey0yu63jgae75vlml3cjwtcjsel25q3p3a30ps3w0pcm4t9k6pdkjmdapz97j4xhlaruyq3f5f3ghd242jvc79tx5gv49cc0eynzmj2c48rwe95faq32ltmnrvfscrvcvsa5edyf7d4jtxcgq3zw0mktseweurvh62tahwr02nl5e3ptjz54cvl3ye37fp2e6gyznw8guy82cm3rlzj97sevhc23yfuzv2q4v9wat7g3vnys5dp80qrkkksdjf9acnp9qwvv2cvp3ke9vk3x52ehl5xv3hf45fzzz0w9vh8q7508p3g93pt3rqf0nc7tsj5w5nhhetc5swu3vdhwew0pjla37yses79c75hpcd0jcrdjklxdhruj2fjcu22pe67whqw2f5ygq4wy09cedavgpwfndu0c2vuffpuvnanw7394h8qfxl0v9y6elyjnye8ntvj5emwk7q23ylld4j8t2nxrtt6xnzp98ar9pff6kdrzznyx40343wutrh9309ufxet25puq986pr5tnwhawkh5chp99e35h6a4cl7pq35mk7dv9y9tq4mcagcxx4nxs96n7aq4xfck5dr84u6gvlxxrzw8rpu0kgs4x2zhuvkng7p5gfa055jmfrpgdrstczdf47m0q6utju4rz7ex6e2ztrlxk7ng5j4jxspy8p22mdv6y0wh9ppsj77nfygpxvfk697q8lg9v9269ne8f3a0m42m7rvqq5dny5pgnghs0p54wnzxecjqfst2hwujpscn8ymz77jhu4sea329y9lx2y822fdgrhy88ad2cpdnt2uqwzv28fj3hqpt62cyglz8h3rzn80rwzldyf7rvet47zgs4ecfpwl6yfe6062y3cneegpvr3zxva93jxvkus79fxntuk5jcqtrfdym57ugmx23276h2qje09t2kwy8ngvc67s7p2pzqpvpycj63324ljtc6ernanmnmv0tnx4cp0udpf92cwzzrtdp8ekhrf5ftzf57je07p9l7ss540yyyyzjcyzq2kzj2uuj2ua59y59wq0g9garepqmly7ye45vrm45nj7d3w6klj362ycdhtqpfwg62h254wxhcwf7v0ruxg9z5z4rscrwjgk80jqq09gvtjgmv7vu0klxnxt7ja6rerr6e0ym0yscwr3ssak9twgrtqrxpzm3evkrk4kjjqul7fjfgu3c43rj087unaa7qr4f9zc3akg683mtxszq0pgn9wr7hvw5wk4smtrtzx2yj8858sjsz3cfzzfhstc9p3nfc6wxpd2ksh92z7jc6guq3u72394vkfrw6lyjhsufnr5ct8mcy8q3fgs6jcqajvan05ec8lu4r5c5v3snj5xq0jus3j9xvgl3j8hj5kjg3qw2z4t49z56erxe80ss3vjrrj7ey92x7kynqmd23gj5dym0wez8acm2vlg5xz6eecju9t5m4w974e5wc06q8fk2sk6t4t24x6espcfkdv2hatkjs7yckmxpnqwgxl9ma0tzcevgjyxwrsj3utzlgddppzkqdlnyqjd0zaquz3aa33ayx0z4hl494wq5cxrtttr2uzyzmt2prqzqcjjkcuds76z8yckvplwprhjcp7mj8qyfpp0uqcd0u56mjclm42kfgp7kz2tkuv98ct5sn92m0kp0j8fewwlv5p5ga8jkkyn58p9z3jtwzjc0tdtlckxrgmegspyrktjtfj4d3m9qjsef9lmx29lmfqwnes25gzrhhsas6p9e58raqrfh8d0c2692apd2fy0g88uyv0kaeqxzyym696vhg7tll3gdghx0nsn84f3v8x9dqze58q7aqfudlafcg9vz6mqpy674y7rau84wck7p3dgjan5yzm2eyemm2ufm7xez295a9qjsjeg2",
+  # offline recovery (Emergency Sheet + Vaultwarden)
+  "age1pq1ayuep2lsw48kdxnkqadygxym3gt4jkdmwm3l9y8wjvaylz9h59usnn8yx3v3rdzcusf9awpatst6f3v58n3uqx094yjfx47tu968r3wct8t2j6ax22v8fejn0yt8d5fj8az3fzap6x5ypg492q5ht6kvs3sukx6u8x6leyrd0cst38yjgncms255smza3dufp3432jtqyyp5n8adapna7v6gnwphpy3rh0h85m3gu5rfpkf20wecjshjwr974v0qpjuyp34z9l52w4cephznc2lqhf3dyaaqh84um0r950jwwt66fy7hytp4yq99z4vqhfhf90kgqz38t74k4supdfez0qc40xtun3lyh6t9337pthcgwu3wqrm0q2ktdcgykjs94gecknexhzp8pfu95kyw3vzca0atzxzhh9a8xkk90xp6v242qvpnftd32jlf9y8cewwzk6g8sd3vvkyytdgrzexm3k6l2av6vzj6sw8pe0lwr3yy5cymr0gmcze6y2sxdqd2r9elhcwv745rrm0xct5v0tcavy9ctx6sw6q2gtls4ppasxlsax9z3vnnsdrr4wvh3yqtxcqaxvg2ews4zuez29emxsk7nf6nrsp5k9xtsqx8q6npz329z8lsum8zemy2c0gqdupgyflzz85pyws9n748hhnqctyp5jlsxer4hxzeyj2fr3ze0uj4r0g93q7lrpu5ed5e0k338mtyq4qfpzrx9zzw86ms0tfjawztrnsxqxr5yg8ppgzdydd9txk2w29r8t8dlgew2aga5gv90ucshgtqgzr55clhwe2pkvnuk9qsg2tqg5zwyvyyx4nxcr46rvjjwqjypvfvw4edqyd9zmj4rj7vsrm6pxm7gcj852vlxng99u5yptktw50z635zqqtl7v9me7r3vmx6028sylqhsaj38x5qejttqfyzcnpvgeasnx6dn5fua86xxvmxy043t24wdc2yuupfa5hucqppd3tw4vqq6jx88ertfgee9x3e4psem949a5ese0ej4h6evm972vz9njjm8yaft8kffj23set0vc98df6pp6227fn598839wpv8sda0zd8ezj6h26mkucjqtgxsv8wcq90lwwpe0qfkcetg4z5e0fprzuuwe33355kzqwrs7mj8nc62x8pmmrm7csmp566rkyv3yqw2my7h3uz8s6x3gu6y5y5vmm5mw6e6ec0d2zmumxsc3a8exyqtvdsh7ashtvys2hhs3q0dp9kz2ch3qjmumdcjd0vt0yrj9dmx2ljrpqdvqaxcpcnfnc0qwpe7elwggdzejxprxjv89enkyfqxurygpecnhp3ctfsf3672ftc5amql79dw2tzrphkpurlj0y7yxqx3juydu9e369tsyxupska59asxx70yt34p3kufde88ndkcuywgsrymnp4qt9qdkruc4u8dqdu7szxmh2nuz8eer3254zn75qfmgpvl6cxwlpe97ydw5g6uwe759qel2a3j7x5tafztfd29zut69elf0m263cp2rhr8ys76r946225rhzgt4qnzrmykhjtj2yl765ql9cgpm2pj5jxz9chxpwcfz9wru44wv8hz3cfcxp6h0qjhwdrptgpelcexezg3z68cxtmqe526xzk55avh52wt8lrdsh0m8qrx7e6dgkeymzffjc0vae63cw2jgphtnvz808dwjdxv74l9v9qusu2qd64junan98cydy9wyvny42yxqcsh5ff3q285ssmqdpn8synwau8h0ssn2dwqa92s2pzhfvthydtgkf3w0ahjs0tlryl876plu48qj5vzcc20yavtevpmm3s2j2hqtqzce5csu27v9rp753a4c33hqztw3trstjqadvx0vzgrqtlf5hnsxn725a72krm38hcjs5r6lw60gnhhxt5an8mwvr74cfq",
+]
 
 [providers.fleet]
 type = "age"

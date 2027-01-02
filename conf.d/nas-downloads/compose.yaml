@@ -30,7 +30,8 @@ services:
       TS_HOSTNAME: nineveh-qbit
       # Allow local Docker bridge replies (127.0.0.1:8080 & *arr -> ts-qbit:8080);
       # ts-qbit-entrypoint.sh still drops all new UID 2000 connections off tailscale0.
-      TS_EXTRA_ARGS: "--exit-node=auto:any --exit-node-allow-lan-access=true --advertise-tags=tag:nas"
+      # Advertise tag:nas-sidecar (isolated from tag:nas in Tailscale ACLs).
+      TS_EXTRA_ARGS: "--exit-node=auto:any --exit-node-allow-lan-access=true --advertise-tags=tag:nas-sidecar"
     volumes:
       - /tank/apps/state/ts-qbit:/var/lib/tailscale
       - /opt/nas/downloads/ts-qbit-entrypoint.sh:/opt/ts-qbit-entrypoint.sh:ro

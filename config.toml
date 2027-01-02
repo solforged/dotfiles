@@ -34,10 +34,6 @@ default = "Your Name"
 prompt = "Email address for Git commits"
 default = "you@example.com"
 
-[vars.git_signing_key]
-prompt = "Bitwarden public SSH signing key (leave blank to disable commit signing)"
-default = ""
-
 # ------------------------------------------------------------------------------
 # Day-2 maintenance & validation tasks (`mise run <task>`)
 # ------------------------------------------------------------------------------
@@ -83,7 +79,7 @@ if command -v hk >/dev/null 2>&1; then
 elif command -v shellcheck >/dev/null 2>&1; then
   echo "==> hk not installed yet; running shellcheck fallback"
   shellcheck -s sh install.sh conf.d/git/hooks/run-hk conf.d/nas-downloads/ts-qbit-entrypoint.sh
-  shellcheck -s bash -e SC1090,SC1091 conf.d/bash/*.bash conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg conf.d/nas-base/*.sh conf.d/nas-photos/*.sh conf.d/nas-vault/*.sh
+  shellcheck -s bash -e SC1090,SC1091 conf.d/bash/*.bash conf.d/bash/shared.bashrc conf.d/bash/macos.bashrc conf.d/bash/macos.bash_profile conf.d/git/hooks/check-commit-msg conf.d/git/hooks/check-push conf.d/git/*.sh conf.d/nas-base/*.sh conf.d/nas-photos/*.sh conf.d/nas-vault/*.sh
 else
   echo "hk and shellcheck not installed yet; run 'mise install' to install linters"
 fi

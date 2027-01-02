@@ -4,26 +4,17 @@
 [user]
 	name = {{ vars.git_name }}
 	email = {{ vars.git_email }}
-{%- if vars.git_signing_key != "" %}
-{%- set signing_type = vars.git_signing_key | split(pat=" ") | first %}
-{%- if signing_type in ["ssh-ed25519", "ssh-rsa", "sk-ssh-ed25519@openssh.com", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "sk-ecdsa-sha2-nistp256@openssh.com"] %}
-	signingkey = key::{{ vars.git_signing_key }}
-{%- else %}
-	signingkey = {{ vars.git_signing_key }}
-{%- endif %}
 
+# Commit signing is intentionally disabled by default so local commits, rebases,
+# and coding agents stay zero-friction. To opt in for specific directories or
+# orgs, add [includeIf "gitdir:~/Work/"] rules in ~/.config/git/signing.conf.
 [gpg]
 	format = ssh
 
 [commit]
-	gpgsign = true
+	gpgsign = false
 	template = ~/.config/git/commit-template.txt
 	verbose = true
-{%- else %}
-[commit]
-	template = ~/.config/git/commit-template.txt
-	verbose = true
-{%- endif %}
 
 [init]
 	defaultBranch = main
@@ -91,6 +82,10 @@
 	event = commit-msg
 	command = ~/.config/git/hooks/check-commit-msg
 
+[hook "push-guard"]
+	event = pre-push
+	command = ~/.config/git/hooks/check-push
+
 [hook "hk-pre-commit"]
 	event = pre-commit
 	command = ~/.config/git/hooks/run-hk pre-commit
@@ -106,6 +101,10 @@
 [hook "hk-prepare-commit-msg"]
 	event = prepare-commit-msg
 	command = ~/.config/git/hooks/run-hk prepare-commit-msg
+
+# Optional per-repo/org commit signing opt-ins (`[includeIf "gitdir:..."]`)
+[include]
+	path = ~/.config/git/signing.conf
 
 # Optional overlay overrides (e.g. modular conf.d extensions)
 [include]

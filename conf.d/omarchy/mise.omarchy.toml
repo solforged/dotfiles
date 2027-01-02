@@ -28,7 +28,39 @@ bitwarden = "latest"
 # Non-destructive partial JSON merge for Omarchy shell (bar, dock, idle)
 "~/.config/omarchy/shell.json/dotfiles" = { source = "shell-overrides.json", merge = true }
 
-# Desktop session environment variables (loaded by UWSM before Hyprland starts
-# and by systemd --user after Omarchy's 95-ssh-tpm-agent.conf)
+# Desktop session environment variables (loaded by UWSM before Hyprland starts).
+# Remove retired Bitwarden SSH agent override so Omarchy's native 95-ssh-tpm-agent.conf takes over.
 "~/.config/uwsm/env.d/20-dotfiles.conf" = { source = "uwsm-dotfiles.conf", mode = "symlink" }
-"~/.config/environment.d/99-bitwarden-ssh-agent.conf" = { source = "bitwarden-ssh-agent.conf", mode = "symlink" }
+"~/.config/environment.d/99-bitwarden-ssh-agent.conf" = { mode = "absent" }
+
+# ------------------------------------------------------------------------------
+# Hardened OpenSSH & tailnet-only UFW rules (coexists with Omarchy's own rules)
+# ------------------------------------------------------------------------------
+[bootstrap.files."/etc/ssh/sshd_config.d/90-workstation.conf"]
+source = "sshd-workstation.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+os = ["linux"]
+on_change = "sudo sshd -t && sudo systemctl reload-or-try-restart sshd"
+
+[bootstrap.linux.firewall]
+backend = "ufw"
+default_incoming = "deny"
+default_outgoing = "allow"
+# Required because inbound SSH is intentionally restricted to interface = "tailscale0"
+allow_lockout = true
+
+[[bootstrap.linux.firewall.rules]]
+name = "ssh-tailscale"
+port = 22
+protocol = "tcp"
+interface = "tailscale0"
+action = "allow"
+
+[[bootstrap.linux.firewall.rules]]
+name = "tern-remote-tailscale"
+port = 8376
+protocol = "udp"
+interface = "tailscale0"
+action = "allow"

@@ -9,10 +9,11 @@ case ":$PATH:" in
   *) export PATH="$PATH:$HOME/.local/bin" ;;
 esac
 
-# Prefer Bitwarden Desktop's SSH agent in local shells when its socket is live
-# (avoids stale session SSH_AUTH_SOCK before re-login without clobbering forwarded agents).
-if [[ -z ${SSH_CONNECTION:-} && -S "$HOME/.bitwarden-ssh-agent.sock" ]]; then
-  export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+# On Linux workstations (e.g. Omarchy), point SSH_AUTH_SOCK at the local
+# ssh-tpm-agent socket when unset — including in inbound SSH sessions where
+# ForwardAgent is disabled and each host signs with its own TPM key.
+if [[ -z ${SSH_AUTH_SOCK:-} && -n ${XDG_RUNTIME_DIR:-} && -S "${XDG_RUNTIME_DIR}/ssh-tpm-agent.sock" ]]; then
+  export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/ssh-tpm-agent.sock"
 fi
 
 # Let bare paths (including expanded `~dot` bookmark hashes) cd directly

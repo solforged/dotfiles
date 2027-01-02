@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Global Git pre-push guardrail (runs across all repos via Git 2.54+ [hook "push-guard"]).
+#
+# Enforces two hard-blocking checks on every push:
+#   1. Blocks force-pushes (non-fast-forward updates) and deletions on main/master.
+#   2. Scans outgoing commits with `gitleaks` for leaked secrets.
+#
+# Escape hatches:
+#   GIT_PUSH_GUARD_SKIP=1       Skip all push-guard checks
+#   GIT_PUSH_FORCE_MAIN_SKIP=1  Allow force-push/deletion on main/master
+#   GIT_PUSH_GITLEAKS_SKIP=1    Skip gitleaks secret scan
+
+set -euo pipefail
+
+if [[ "${GIT_PUSH_GUARD_SKIP:-0}" == "1" ]]; then
+  exit 0
+fi
+
+is_zero_oid() {
+  [[ ! "$1" =~ [^0] ]]
+}
+
+find_gitleaks() {
+  if command -v gitleaks >/dev/null 2>&1; then
+    command -v gitleaks
+    return
+  fi
+  if [[ -x "$HOME/.local/share/mise/shims/gitleaks" ]]; then
+    printf '%s\n' "$HOME/.local/share/mise/shims/gitleaks"
+    return
+  fi
+  local mise_bin=""
+  for candidate in "$HOME/.local/bin/mise" /opt/homebrew/bin/mise /usr/local/bin/mise /usr/bin/mise; do
+    if [[ -x "$candidate" ]]; then
+      mise_bin="$candidate"
+      break
+    fi
+  done
+  if [[ -n "$mise_bin" ]]; then
+    "$mise_bin" which gitleaks 2>/dev/null || true
+  fi
+}
+
+if [[ -t 2 ]]; then
+  c_err=$'\033[31m'
+  c_warn=$'\033[33m'
+  c_dim=$'\033[2m'
+  c_reset=$'\033[0m'
+else
+  c_err=""
+  c_warn=""
+  c_dim=""
+  c_reset=""
+fi
+
+local_refs=()
+local_shas=()
+remote_refs=()
+remote_shas=()
+
+while read -r lref lsha rref rsha; do
+  [[ -n "${lref:-}" ]] || continue
+  local_refs+=("$lref")
+  local_shas+=("$lsha")
+  remote_refs+=("$rref")
+  remote_shas+=("$rsha")
+done
+
+if ((${#local_refs[@]} == 0)); then
+  exit 0
+fi
+
+# 1. Hard-block force-pushes / non-fast-forward updates and deletions on main/master
+if [[ "${GIT_PUSH_FORCE_MAIN_SKIP:-0}" != "1" ]]; then
+  for ((i = 0; i < ${#local_refs[@]}; i++)); do
+    lsha="${local_shas[i]}"
+    rref="${remote_refs[i]}"
+    rsha="${remote_shas[i]}"
+
+    case "$rref" in
+      refs/heads/main | refs/heads/master)
+        branch="${rref#refs/heads/}"
+        if is_zero_oid "$lsha"; then
+          printf '%spush-guard:%s blocked deletion of protected branch "%s".\n' "$c_err" "$c_reset" "$branch" >&2
+          printf '%s  (override with GIT_PUSH_FORCE_MAIN_SKIP=1 or --no-verify)%s\n' "$c_dim" "$c_reset" >&2
+          exit 1
+        fi
+        if ! is_zero_oid "$rsha" && [[ "$rsha" != "$lsha" ]]; then
+          if ! git cat-file -e "${rsha}^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+            printf '%spush-guard:%s blocked non-fast-forward / force-push to "%s".\n' "$c_err" "$c_reset" "$branch" >&2
+            printf '%s  (fetch/rebase first, or override with GIT_PUSH_FORCE_MAIN_SKIP=1)%s\n' "$c_dim" "$c_reset" >&2
+            exit 1
+          fi
+        fi
+        ;;
+    esac
+  done
+fi
+
+# 2. Hard-block pushes when gitleaks finds secrets in outgoing commits
+if [[ "${GIT_PUSH_GITLEAKS_SKIP:-0}" != "1" ]]; then
+  gitleaks_bin="$(find_gitleaks || true)"
+  if [[ -z "$gitleaks_bin" ]]; then
+    printf '%spush-guard:%s gitleaks not found; skipping secret scan.\n' "$c_warn" "$c_reset" >&2
+    exit 0
+  fi
+
+  for ((i = 0; i < ${#local_refs[@]}; i++)); do
+    lsha="${local_shas[i]}"
+    rsha="${remote_shas[i]}"
+
+    if is_zero_oid "$lsha"; then
+      continue
+    fi
+    if ! is_zero_oid "$rsha" && [[ "$rsha" == "$lsha" ]]; then
+      continue
+    fi
+
+    log_opts=""
+    if ! is_zero_oid "$rsha" && git cat-file -e "${rsha}^{commit}" 2>/dev/null && git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+      if [[ -n "$(git rev-list -n 1 "${rsha}..${lsha}" 2>/dev/null || true)" ]]; then
+        log_opts="${rsha}..${lsha}"
+      fi
+    else
+      if [[ -n "$(git rev-list -n 1 "$lsha" --not --remotes 2>/dev/null || true)" ]]; then
+        log_opts="${lsha} --not --remotes"
+      fi
+    fi
+
+    [[ -n "$log_opts" ]] || continue
+
+    if ! "$gitleaks_bin" git --log-opts="$log_opts" --redact --no-banner --log-level warn; then
+      printf '%spush-guard:%s gitleaks detected potential secret(s) in outgoing commits (%s).\n' "$c_err" "$c_reset" "$log_opts" >&2
+      printf '%s  (remove/rotate the secret, or override intentionally with GIT_PUSH_GITLEAKS_SKIP=1)%s\n' "$c_dim" "$c_reset" >&2
+      exit 1
+    fi
+  done
+fi
+
+exit 0

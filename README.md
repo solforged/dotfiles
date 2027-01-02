@@ -42,7 +42,7 @@ mise -E nas bootstrap --adopt YOUR_GITHUB_USER/dotfiles --save-env --prompt-vars
 mise -E nineveh bootstrap --adopt YOUR_GITHUB_USER/dotfiles --save-env --prompt-vars
 ```
 
-`--save-env` records the machine's chosen profile into untracked `~/.config/mise/miserc.local.toml`, and `--prompt-vars` saves your Git identity (`git_name`, `git_email`, `git_signing_key`) locally under `$MISE_STATE_DIR/vars.toml`—never committed to git.
+`--save-env` records the machine's chosen profile into untracked `~/.config/mise/miserc.local.toml`, and `--prompt-vars` saves your Git identity (`git_name`, `git_email`) locally under `$MISE_STATE_DIR/vars.toml`—never committed to git.
 
 ---
 
@@ -56,7 +56,7 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 |---|---|
 | `conf.d/bash/` | Cross-platform Bash, `[env]`, `[shell_alias]`, Starship, Atuin (local-only), `fnox` activation, Readline `inputrc` |
 | `conf.d/fnox/` | jdx `fnox` secrets manager (`packslip:`) + global Vaultwarden/Bitwarden (`bw`) provider scaffold (`~/.config/fnox/config.toml`) |
-| `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, Bitwarden SSH signing), native Git 2.54+ global commit-style soft-warn hook (`committed` + 50/72 & 1–2 paragraph bias), global `hk` (`packslip:`) hook shim + `~/.config/hk/config.pkl`, `gitleaks`, global ignore, Bitwarden SSH agent + `nineveh-breakglass` config |
+| `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, zero-prompt local commits with optional `~/.config/git/signing.conf`), native Git 2.54+ global commit-style soft-warn hook (`committed` + 50/72 & 1–2 paragraph bias) and `pre-push` guardrail (`gitleaks` secret scan + `main`/`master` force-push block), global `hk` hook shim + `~/.config/hk/config.pkl`, hardware-backed two-tier SSH configs (`sc_auth` Secure Enclave on macOS, `ssh-tpm-agent` on Omarchy, `nineveh-breakglass` YubiKey), declarative Tier-1 `authorized_keys`, and `ssh:setup` / `ssh:status` tasks |
 | `conf.d/neovim/` | LazyVim base (leaves `theme.lua` to Omarchy on Linux; sets Tokyo Night on macOS & NAS) |
 | `conf.d/tui/` | Mise-first CLI/TUI tools & linters (`ripgrep`, `fd`, `bat`, `eza`, `jq`, `gh`, `jj`, `starship`, `zoxide`, `fzf`, `delta`, `lazygit`, `yazi`, `btop`, `atuin`, `navi`, `tealdeer`, `moor` pager via OS overlays, `shellcheck`, `shfmt`, `taplo`, `stylua`, `actionlint`, `typos`) and curated cheatsheets |
 
@@ -71,8 +71,8 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 | `conf.d/agents/` | `agents` (+ `vale`) | Agent CLIs (`claude`, `codex`, `gemini`, `grok`, `oh-my-pi`, `opencode`, `pi`) + `ovnfs`, `vale` + `LLMTics` prose rules, canonical `~/.agents/AGENTS.md` (+ `~/.omp/agent/AGENTS.md` & macOS harness links), individual custom skills (`symlink-each`), cross-harness hooks/statusline (`agent-vale-post-edit`, `agent-diff-budget-stop`, `agent-statusline`), Antigravity (`agy`), Claude Code, and Oh My Pi (`omp`) config/preset merges, and `mise` + `fnox` MCP servers |
 | `conf.d/t3code/` | `t3code` | T3 Code desktop app and `t3` CLI (`brew-cask:t3-code` on macOS, Omarchy's `pacman:t3code-bin` on Linux) |
 | `conf.d/media/` | `media` | Personal desktop & media tools (`obsidian`, `signal`, `calibre`, `beets`, `yt-dlp`, `ffmpeg`, `flac`, `deno`), OS-templated `beets` config, `yt-dlp` defaults, and `navi` media cheatsheet |
-| `conf.d/omarchy/` | `omarchy` | Hyprland user overrides (excluding `monitors.lua`, Bitwarden hotkey & autostart), `shell.json` partial merge, `uwsm/env.d/` & `environment.d/` (`SSH_AUTH_SOCK`), Bitwarden CLI (`bw` via `mise`) & AUR desktop (`bitwarden-bin`) |
-| `conf.d/macos/` | `macos` | Xcode CLT, Homebrew Bash + completions + `bash-preexec`, Bitwarden GUI/CLI (`bitwarden`, `bitwarden-cli`), LaunchAgent `SSH_AUTH_SOCK`, Brave, Tinycast, JetBrainsMono Nerd Font, declarative `[bootstrap.settings.macos]` |
+| `conf.d/omarchy/` | `omarchy` | Hyprland user overrides (excluding `monitors.lua`, Bitwarden hotkey & autostart), `shell.json` partial merge, `uwsm/env.d/`, hardened workstation `sshd` + tailnet-only UFW rules, Bitwarden CLI (`bw` via `mise`) & AUR desktop (`bitwarden-bin`) |
+| `conf.d/macos/` | `macos` | Xcode CLT, Homebrew Bash + completions + `bash-preexec`, Bitwarden GUI/CLI (`bitwarden`, `bitwarden-cli`), hardened workstation `sshd` + tailnet-only PF anchor & LaunchDaemon, Brave, Tinycast, JetBrainsMono Nerd Font, declarative `[bootstrap.settings.macos]` |
 | `conf.d/nas-base/` | `nas-base` | Ubuntu NAS host infra: OpenZFS/Sanoid, Samba (`data`/`media`/`ha-backups` + `fnox` password sync), hardened SSH, strict tailnet-only `nftables` firewall, `tailscale-services-sync` (`svc:*`), standalone `ntfy`, hardware/unit/reboot/Compose alerts, `unattended-upgrades` |
 | `conf.d/nas-media/` | `nas-media` | Docker Compose media stack: Jellyfin (VA-API), Audiobookshelf, Kavita, Navidrome, and Syncthing (`network_mode: host`) |
 | `conf.d/nas-photos/` | `nas-photos` | Docker Compose Immich stack (pinned minor release, `vectorchord` Postgres + Valkey, VA-API) + nightly `zstd` `pg_dumpall` timer |
@@ -130,7 +130,8 @@ mise -E cursor bootstrap unapply
 | `mise run fix` | Auto-fix formatting & lint issues across this repo via `hk fix --all` |
 | `mise run sync` | Pull latest commits and converge (`mise bootstrap --update`) |
 | `mise run update` | OS-safe update (`omarchy`: skips pacman to respect Omarchy's guard; `macos`/`nas`: updates tools & packages) |
-| `mise vars prompt && mise dot apply` | Set or update per-machine Git name, email, and Bitwarden SSH signing key |
+| `mise vars prompt && mise dot apply` | Set or update per-machine Git name and email |
+| `mise run ssh:setup` / `ssh:status` | Provision or audit per-workstation hardware-backed Tier-1 & Tier-2 SSH keys, `sshd` hardening, and push guardrails |
 | `mise skills sync` | Sync `mise`'s built-in skill and any declared `[skills]` into coding agent directories |
 | `mise run nas:plan` / `nas:deploy` | Dry-run or push/converge `nineveh` over SSH via `mise bootstrap remote` (requires `nas-client`) |
 | `mise run nas:mount` | Trigger Linux CIFS automounts or open `nineveh` SMB shares in macOS Finder (requires `nas-client`) |
@@ -142,6 +143,7 @@ mise -E cursor bootstrap unapply
 
 - **Native Git 2.54+ config hooks** (`[hook "..."]` in `conf.d/git/config.tmpl`, paired with `brew:git` on macOS) run globally across every repository without overriding per-repo `.git/hooks/`:
   - `commit-style` (`~/.config/git/hooks/check-commit-msg`) soft-warns on non-imperative titles, titles over 50/72 chars, trailing periods, missing blank lines, body lines over 72 chars, or bodies exceeding 2 paragraphs. Set `GIT_COMMIT_STYLE_STRICT=1` to hard-reject, or `GIT_COMMIT_STYLE_SKIP=1` to skip.
+  - `push-guard` (`~/.config/git/hooks/check-push`) runs across every repository on `pre-push`, hard-blocking force-pushes or deletions on `main`/`master` and blocking outgoing commits flagged by `gitleaks`. Override explicitly with `GIT_PUSH_GUARD_SKIP=1` (`GIT_PUSH_FORCE_MAIN_SKIP=1` or `GIT_PUSH_GITLEAKS_SKIP=1`).
   - `hk-*` (`~/.config/git/hooks/run-hk`) runs `mise x -- hk run <hook>` in any repo with an `hk.pkl` (including `~/.config/mise/hk.pkl`) and no-ops silently everywhere else.
 - **`packslip` provenance**: `hk`, `fnox`, and `usage` install through `mise`'s built-in `packslip:` backend with Sigstore verification, pinned signers (`mise packslip pins`), and shell completions (`packslip.compinit = true`).
 
