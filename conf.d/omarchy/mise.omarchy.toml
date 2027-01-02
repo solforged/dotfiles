@@ -32,6 +32,10 @@ bitwarden = "latest"
 # SSH uses Omarchy's native 95-ssh-tpm-agent.conf).
 "~/.config/uwsm/env.d/20-dotfiles.conf" = { source = "uwsm-dotfiles.conf", mode = "symlink" }
 
+# Pinentry-backed SSH_ASKPASS helper so systemd-managed ssh-tpm-agent can prompt
+# for PIN-protected Tier-2 TPM keys under Hyprland/Wayland.
+"~/.local/bin/ssh-askpass" = { source = "ssh-askpass.sh", mode = "copy", permissions = "0755" }
+
 # ------------------------------------------------------------------------------
 # Hardened OpenSSH & tailnet-only UFW rules (coexists with Omarchy's own rules)
 # ------------------------------------------------------------------------------
