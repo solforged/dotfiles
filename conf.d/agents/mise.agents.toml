@@ -14,6 +14,13 @@
 [env]
 AGY_CLI_AUTO_COMPACT_OVERRIDE = "500K"
 
+# Export AGY_CLI_AUTO_COMPACT_OVERRIDE into macOS launchd so GUI apps (e.g. T3 Code)
+# inherit the 500K auto-compact threshold (ignored automatically on non-macOS hosts).
+[bootstrap.macos.launchd.agents."agy-auto-compact-env"]
+program = "/bin/launchctl"
+args = ["setenv", "AGY_CLI_AUTO_COMPACT_OVERRIDE", "500K"]
+run_at_load = true
+
 [tools]
 claude = { version = "latest", minimum_release_age = "0s" }
 codex = { version = "latest", minimum_release_age = "0s" }

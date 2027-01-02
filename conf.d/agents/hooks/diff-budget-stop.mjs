@@ -9,13 +9,14 @@
 //   git config --local diff-budget.threshold 400
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DEFAULT_THRESHOLD = 350;
 const TIMEOUT_MS = 3_000;
+const MAX_UNTRACKED_BYTES = 1_048_576;
 const LOCKFILE_RE = /(?:^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$|\.lock$/i;
 const TEST_PATH_RE = /(?:^|\/)(?:tests?|__tests__|spec|specs|fixtures)\/|(?:\.|_)(?:test|spec)\.[^/]+$/i;
 const DOC_PATH_RE = /(?:^|\/)docs\/|\.(?:md|mdx|markdown|txt)$/i;
@@ -53,20 +54,54 @@ function getThreshold(cwd) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_THRESHOLD;
 }
 
-function collectNumstat(cwd) {
-  const head = git(cwd, ["rev-parse", "--verify", "-q", "HEAD"])?.trim();
-  if (!head) {
-    const staged = git(cwd, ["diff", "--cached", "--numstat", "--find-renames", "--", ".", ...EXCLUDES]) ?? "";
-    const unstaged = git(cwd, ["diff", "--numstat", "--find-renames", "--", ".", ...EXCLUDES]) ?? "";
-    return `${staged}\n${unstaged}`;
-  }
-  for (const ref of ["origin/HEAD", "origin/main", "main", "origin/master", "master"]) {
-    const mb = git(cwd, ["merge-base", "HEAD", ref])?.trim();
-    if (mb && mb !== head) {
-      return git(cwd, ["diff", "--numstat", "--find-renames", mb, "--", ".", ...EXCLUDES]) ?? "";
+function collectUntrackedNumstat(root) {
+  const raw = git(root, ["ls-files", "--others", "--exclude-standard", "-z"]);
+  if (!raw) return "";
+  const lines = [];
+  for (const rel of raw.split("\0")) {
+    if (!rel || LOCKFILE_RE.test(rel) || DOC_PATH_RE.test(rel)) continue;
+    try {
+      const full = join(root, rel);
+      const st = statSync(full);
+      if (!st.isFile() || st.size === 0 || st.size > MAX_UNTRACKED_BYTES) continue;
+      const buf = readFileSync(full);
+      if (buf.includes(0)) continue;
+      let count = 0;
+      for (let i = 0; i < buf.length; i++) {
+        if (buf[i] === 0x0a) count++;
+      }
+      if (buf[buf.length - 1] !== 0x0a) count++;
+      lines.push(`${count}\t0\t${rel}`);
+    } catch {
+      // Ignore unreadable or vanishing files.
     }
   }
-  return git(cwd, ["diff", "--numstat", "--find-renames", "HEAD", "--", ".", ...EXCLUDES]) ?? "";
+  return lines.join("\n");
+}
+
+function collectNumstat(root) {
+  const untracked = collectUntrackedNumstat(root);
+  const head = git(root, ["rev-parse", "--verify", "-q", "HEAD"])?.trim();
+  let tracked = "";
+  if (!head) {
+    const staged = git(root, ["diff", "--cached", "--numstat", "--find-renames", "--", ".", ...EXCLUDES]) ?? "";
+    const unstaged = git(root, ["diff", "--numstat", "--find-renames", "--", ".", ...EXCLUDES]) ?? "";
+    tracked = `${staged}\n${unstaged}`;
+  } else {
+    let foundBase = false;
+    for (const ref of ["origin/HEAD", "origin/main", "main", "origin/master", "master"]) {
+      const mb = git(root, ["merge-base", "HEAD", ref])?.trim();
+      if (mb && mb !== head) {
+        tracked = git(root, ["diff", "--numstat", "--find-renames", mb, "--", ".", ...EXCLUDES]) ?? "";
+        foundBase = true;
+        break;
+      }
+    }
+    if (!foundBase) {
+      tracked = git(root, ["diff", "--numstat", "--find-renames", "HEAD", "--", ".", ...EXCLUDES]) ?? "";
+    }
+  }
+  return untracked ? `${tracked}\n${untracked}` : tracked;
 }
 
 export function summarize(numstat) {
@@ -148,8 +183,8 @@ function main() {
   const enabled = git(cwd, ["config", "get", "--type=bool", "--default=true", "diff-budget.hook"])?.trim();
   if (enabled === "false") { allow(); return; }
 
-  const threshold = getThreshold(cwd);
-  const numstat = collectNumstat(cwd);
+  const threshold = getThreshold(root);
+  const numstat = collectNumstat(root);
   const { prod, test, netProd } = summarize(numstat);
   if (netProd < threshold) { allow(); return; }
 

@@ -19,16 +19,10 @@ show_key() {
 printf '==> Host: %s (%s)\n' "$host_short" "$os_name"
 printf '==> Agent / Environment\n'
 printf '  %-18s %s\n' "SSH_AUTH_SOCK:" "${SSH_AUTH_SOCK:-<unset>}"
-if [[ "${SSH_AUTH_SOCK:-}" == *".bitwarden-ssh-agent.sock"* ]]; then
-  printf '  WARNING: SSH_AUTH_SOCK still points at retired Bitwarden SSH agent!\n'
-fi
 
 if [[ "$os_name" == "Darwin" ]]; then
   launchd_sock="$(launchctl getenv SSH_AUTH_SOCK 2>/dev/null || true)"
   printf '  %-18s %s\n' "launchd sock:" "${launchd_sock:-<default>}"
-  if [[ "$launchd_sock" == *".bitwarden-ssh-agent.sock"* ]]; then
-    printf '  WARNING: run "launchctl unsetenv SSH_AUTH_SOCK" to clear retired Bitwarden env.\n'
-  fi
 fi
 
 printf '\n==> Hardware & Break-Glass Keys\n'

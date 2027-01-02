@@ -12,10 +12,6 @@ case ":$PATH:" in
   *) export PATH="$PATH:$HOME/.local/bin" ;;
 esac
 
-if [[ -z ${SSH_CONNECTION:-} ]]; then
-  export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
-fi
-
 for _env_f in "$HOME/.config/bash/env.d/"*.bash; do
   [[ -r $_env_f ]] && source "$_env_f"
 done

@@ -27,10 +27,6 @@ login_shell = "/opt/homebrew/bin/bash"
 "brew-cask:tinycast" = { version = "latest", os = ["macos"] }
 "brew-cask:font-jetbrains-mono-nerd-font" = { version = "latest", os = ["macos"] }
 
-[dotfiles]
-# Remove retired Bitwarden SSH agent LaunchAgent plist (macOS now uses native sc_auth Secure Enclave keys)
-"~/Library/LaunchAgents/com.dotfiles.bitwarden-ssh-agent-env.plist" = { mode = "absent" }
-
 # ------------------------------------------------------------------------------
 # Hardened OpenSSH & tailnet-only PF anchor (launchd ignores ListenAddress on macOS)
 # ------------------------------------------------------------------------------

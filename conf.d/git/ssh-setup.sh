@@ -116,19 +116,10 @@ setup_macos() {
   install_macos_stub "$tmp_dir" "$tier1_fp" "$HOME/.ssh/id_se_tier1" "${user_name}@${host_short}-tier1"
   install_macos_stub "$tmp_dir" "$tier2_fp" "$HOME/.ssh/id_se_nineveh" "${user_name}@${host_short}-nineveh"
 
-  local launchd_sock=""
-  launchd_sock="$(launchctl getenv SSH_AUTH_SOCK 2>/dev/null || true)"
-  if [[ "$launchd_sock" == *".bitwarden-ssh-agent.sock"* ]]; then
-    printf '==> Clearing retired Bitwarden SSH_AUTH_SOCK from launchd...\n'
-    launchctl unsetenv SSH_AUTH_SOCK || true
-  fi
-
   printf '\n=== Public keys for %s ===\n' "$host_short"
-  printf 'Tier 1 (add to GitHub + fnox FLEET_TIER1_SSH_KEYS):\n  %s\n\n' "$(cat "$HOME/.ssh/id_se_tier1.pub")"
-  printf 'Tier 2 (add to fnox NAS_SSH_AUTHORIZED_KEYS):\n  %s\n\n' "$(cat "$HOME/.ssh/id_se_nineveh.pub")"
-  printf 'Next steps:\n'
-  printf '  gh ssh-key add ~/.ssh/id_se_tier1.pub --title "%s-tier1" --type authentication\n' "$host_short"
-  printf '  # Then update FLEET_TIER1_SSH_KEYS (provider: workstations) and NAS_SSH_AUTHORIZED_KEYS (provider: fleet)\n'
+  printf 'Tier 1 (GitHub + WORKSTATION_SSH_AUTHORIZED_KEYS):\n  %s\n\n' "$(cat "$HOME/.ssh/id_se_tier1.pub")"
+  printf 'Tier 2 (NAS_SSH_AUTHORIZED_KEYS):\n  %s\n\n' "$(cat "$HOME/.ssh/id_se_nineveh.pub")"
+  printf 'Tip: run "mise run host:enroll" to pair this with workstation fnox key creation and admission output.\n'
 }
 
 setup_linux() {
@@ -163,11 +154,9 @@ setup_linux() {
   fi
 
   printf '\n=== Public keys for %s ===\n' "$host_short"
-  printf 'Tier 1 (add to GitHub + fnox FLEET_TIER1_SSH_KEYS):\n  %s\n\n' "$(cat "${tier1_base}.pub")"
-  printf 'Tier 2 (add to fnox NAS_SSH_AUTHORIZED_KEYS):\n  %s\n\n' "$(cat "${tier2_base}.pub")"
-  printf 'Next steps:\n'
-  printf '  gh ssh-key add ~/.ssh/id_tpm_tier1.pub --title "%s-tier1" --type authentication\n' "$host_short"
-  printf '  # Then update FLEET_TIER1_SSH_KEYS (provider: workstations) and NAS_SSH_AUTHORIZED_KEYS (provider: fleet)\n'
+  printf 'Tier 1 (GitHub + WORKSTATION_SSH_AUTHORIZED_KEYS):\n  %s\n\n' "$(cat "${tier1_base}.pub")"
+  printf 'Tier 2 (NAS_SSH_AUTHORIZED_KEYS):\n  %s\n\n' "$(cat "${tier2_base}.pub")"
+  printf 'Tip: run "mise run host:enroll" to pair this with workstation fnox key creation and admission output.\n'
 }
 
 case "$os_name" in

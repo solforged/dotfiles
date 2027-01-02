@@ -56,7 +56,7 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 |---|---|
 | `conf.d/bash/` | Cross-platform Bash, `[env]`, `[shell_alias]`, Starship, Atuin (local-only), `fnox` activation, Readline `inputrc` |
 | `conf.d/fnox/` | jdx `fnox` secrets manager (`packslip:`) + global Vaultwarden/Bitwarden (`bw`) provider scaffold (`~/.config/fnox/config.toml`) |
-| `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, zero-prompt local commits with optional `~/.config/git/signing.conf`), native Git 2.54+ global commit-style soft-warn hook (`committed` + 50/72 & 1–2 paragraph bias) and `pre-push` guardrail (`gitleaks` secret scan + `main`/`master` force-push block), global `hk` hook shim + `~/.config/hk/config.pkl`, hardware-backed two-tier SSH configs (`sc_auth` Secure Enclave on macOS, `ssh-tpm-agent` on Omarchy, `nineveh-breakglass` YubiKey), declarative Tier-1 `authorized_keys`, and `ssh:setup` / `ssh:status` tasks |
+| `conf.d/git/` | Templated `~/.config/git/config` (`delta`, `main`, zero-prompt local commits with optional `~/.config/git/signing.conf`), native Git 2.54+ global commit-style soft-warn hook (`committed` + 50/72 & 1–2 paragraph bias) and `pre-push` guardrail (`gitleaks` secret scan + `main`/`master` force-push block), global `hk` hook shim + `~/.config/hk/config.pkl`, hardware-backed two-tier SSH configs (`sc_auth` Secure Enclave on macOS, `ssh-tpm-agent` on Omarchy, `nineveh-breakglass` YubiKey), Day-0-safe `authorized_keys` sync, and `host:enroll` / `host:admit` / `ssh:*` tasks |
 | `conf.d/neovim/` | LazyVim base (leaves `theme.lua` to Omarchy on Linux; sets Tokyo Night on macOS & NAS) |
 | `conf.d/tui/` | Mise-first CLI/TUI tools & linters (`ripgrep`, `fd`, `bat`, `eza`, `jq`, `gh`, `jj`, `starship`, `zoxide`, `fzf`, `delta`, `lazygit`, `yazi`, `btop`, `atuin`, `navi`, `tealdeer`, `moor` pager via OS overlays, `shellcheck`, `shfmt`, `taplo`, `stylua`, `actionlint`, `typos`) and curated cheatsheets |
 
@@ -131,7 +131,8 @@ mise -E cursor bootstrap unapply
 | `mise run sync` | Pull latest commits and converge (`mise bootstrap --update`) |
 | `mise run update` | OS-safe update (`omarchy`: skips pacman to respect Omarchy's guard; `macos`/`nas`: updates tools & packages) |
 | `mise vars prompt && mise dot apply` | Set or update per-machine Git name and email |
-| `mise run ssh:setup` / `ssh:status` | Provision or audit per-workstation hardware-backed Tier-1 & Tier-2 SSH keys, `sshd` hardening, and push guardrails |
+| `mise run host:enroll` / `host:admit` | Enroll a new workstation (`workstations-age.txt` + hardware SSH keys + GitHub key) and admit it into `fnox.toml` |
+| `mise run ssh:setup` / `ssh:sync-keys` / `ssh:status` | Provision hardware SSH keys, sync `~/.ssh/authorized_keys`, or audit SSH hardening and push guardrails |
 | `mise skills sync` | Sync `mise`'s built-in skill and any declared `[skills]` into coding agent directories |
 | `mise run nas:plan` / `nas:deploy` | Dry-run or push/converge `nineveh` over SSH via `mise bootstrap remote` (requires `nas-client`) |
 | `mise run nas:mount` | Trigger Linux CIFS automounts or open `nineveh` SMB shares in macOS Finder (requires `nas-client`) |

@@ -29,9 +29,21 @@ mode = "0700"
 "~/.config/hk/config.pkl" = { source = "hk-user-config.pkl", mode = "symlink" }
 "~/.ssh/config" = { source = "ssh-config.tmpl", mode = "template", permissions = "0600" }
 
+[tasks."host:enroll"]
+description = "Enroll this workstation (generate fnox age key, hardware SSH keys, GitHub key, and admission command)"
+run = 'bash "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/git/host-enroll.sh"'
+
+[tasks."host:admit"]
+description = "Admit a host's age recipient and SSH public keys into fnox.toml and re-encrypt workstation secrets"
+run = 'bash "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/git/host-admit.sh"'
+
 [tasks."ssh:setup"]
 description = "Provision hardware-backed Tier-1 & Tier-2 SSH keys for this workstation"
 run = 'bash "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/git/ssh-setup.sh"'
+
+[tasks."ssh:sync-keys"]
+description = "Sync ~/.ssh/authorized_keys from fnox WORKSTATION_SSH_AUTHORIZED_KEYS"
+run = 'bash "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/git/ssh-sync-keys.sh"'
 
 [tasks."ssh:status"]
 description = "Audit hardware SSH keys, ControlMaster sockets, sshd hardening, and Git push guardrails"

@@ -28,10 +28,9 @@ bitwarden = "latest"
 # Non-destructive partial JSON merge for Omarchy shell (bar, dock, idle)
 "~/.config/omarchy/shell.json/dotfiles" = { source = "shell-overrides.json", merge = true }
 
-# Desktop session environment variables (loaded by UWSM before Hyprland starts).
-# Remove retired Bitwarden SSH agent override so Omarchy's native 95-ssh-tpm-agent.conf takes over.
+# Desktop session environment variables (loaded by UWSM before Hyprland starts;
+# SSH uses Omarchy's native 95-ssh-tpm-agent.conf).
 "~/.config/uwsm/env.d/20-dotfiles.conf" = { source = "uwsm-dotfiles.conf", mode = "symlink" }
-"~/.config/environment.d/99-bitwarden-ssh-agent.conf" = { mode = "absent" }
 
 # ------------------------------------------------------------------------------
 # Hardened OpenSSH & tailnet-only UFW rules (coexists with Omarchy's own rules)
