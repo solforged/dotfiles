@@ -25,10 +25,10 @@ nas = ["nas"]
 nineveh = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nas-vault", "nineveh"]
 
 # Omarchy Arch Linux desktop workstation (amarna & future Omarchy boxes)
-omarchy = ["omarchy", "dev", "ghostty", "tern", "tern-linux", "cursor", "cursor-linux", "agents", "vale", "media"]
+omarchy = ["omarchy", "dev", "ghostty", "tern", "tern-linux", "cursor", "cursor-linux", "agents", "t3code", "vale", "media"]
 
 # Full macOS workstation (personal MacBook Pro, Mac Studio)
-macos = ["darwin", "dev", "orbstack", "ghostty", "tern", "tern-macos", "cursor", "cursor-macos", "agents", "vale", "media"]
+macos = ["darwin", "dev", "orbstack", "ghostty", "tern", "tern-macos", "cursor", "cursor-macos", "agents", "t3code", "vale", "media"]
 
 # Lighter macOS workstation (older MacBook Pro — drops Cursor & agent CLIs)
 macos-lite = ["darwin", "dev", "ghostty", "tern", "tern-macos"]

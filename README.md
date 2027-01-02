@@ -69,6 +69,7 @@ Every module is a self-contained 1-level directory under `conf.d/<module>/` cont
 | `conf.d/tern/` | `tern` | Tern terminal (`brew-cask:stencil-tern` on macOS, `aur:stencil-tern-bin` on Arch/Omarchy), non-destructive `settings.json` merge (fonts, editor, agent ACP/feedback), Orrery/Solforge themes, and macOS `Tern.app` CLI `PATH` |
 | `conf.d/cursor/` | `cursor` + `cursor-{linux,macos}` | Cursor cask (macOS), shared `keybindings.json`, non-destructive `settings.json` partial merge, and CLI `cli-config.json` attribution merge |
 | `conf.d/agents/` | `agents` (+ `vale`) | Agent CLIs (`claude`, `codex`, `gemini`, `grok`, `oh-my-pi`, `opencode`, `pi`) + `ovnfs`, `vale` + `LLMTics` prose rules, canonical `~/.agents/AGENTS.md` (+ `~/.omp/agent/AGENTS.md` & macOS harness links), individual custom skills (`symlink-each`), cross-harness hooks/statusline (`agent-vale-post-edit`, `agent-diff-budget-stop`, `agent-statusline`), Antigravity (`agy`), Claude Code, and Oh My Pi (`omp`) config/preset merges, and `mise` + `fnox` MCP servers |
+| `conf.d/t3code/` | `t3code` | T3 Code desktop app and `t3` CLI (`brew-cask:t3-code` on macOS, Omarchy's `pacman:t3code-bin` on Linux) |
 | `conf.d/media/` | `media` | Personal desktop & media tools (`obsidian`, `signal`, `calibre`, `beets`, `yt-dlp`, `ffmpeg`, `flac`, `deno`), OS-templated `beets` config, `yt-dlp` defaults, and `navi` media cheatsheet |
 | `conf.d/omarchy/` | `omarchy` | Hyprland user overrides (excluding `monitors.lua`, Bitwarden hotkey & autostart), `shell.json` partial merge, `uwsm/env.d/` & `environment.d/` (`SSH_AUTH_SOCK`), Bitwarden CLI (`bw` via `mise`) & AUR desktop (`bitwarden-bin`) |
 | `conf.d/macos/` | `macos` | Xcode CLT, Homebrew Bash + completions + `bash-preexec`, Bitwarden GUI/CLI (`bitwarden`, `bitwarden-cli`), LaunchAgent `SSH_AUTH_SOCK`, Brave, Tinycast, JetBrainsMono Nerd Font, declarative `[bootstrap.settings.macos]` |
@@ -90,8 +91,8 @@ Presets are defined in `miserc.toml`:
 [env_sets]
 nas        = ["nas"]
 nineveh    = ["nas", "nas-base", "nas-media", "nas-photos", "nas-downloads", "nas-vault", "nineveh"]
-omarchy    = ["omarchy", "dev", "ghostty", "tern", "tern-linux", "cursor", "cursor-linux", "agents", "vale", "media"]
-macos      = ["darwin", "dev", "orbstack", "ghostty", "tern", "tern-macos", "cursor", "cursor-macos", "agents", "vale", "media"]
+omarchy    = ["omarchy", "dev", "ghostty", "tern", "tern-linux", "cursor", "cursor-linux", "agents", "t3code", "vale", "media"]
+macos      = ["darwin", "dev", "orbstack", "ghostty", "tern", "tern-macos", "cursor", "cursor-macos", "agents", "t3code", "vale", "media"]
 macos-lite = ["darwin", "dev", "ghostty", "tern", "tern-macos"]
 ```
 

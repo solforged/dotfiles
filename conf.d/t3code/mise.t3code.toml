@@ -1,0 +1,9 @@
+# Toggleable T3 Code module (cross-platform macOS + Omarchy Linux).
+# Installs the auto-updating desktop app via Homebrew cask on macOS (sets up ~/.local/bin/t3
+# on first launch) and Omarchy's official pacman package on Linux (includes Wayland Ozone
+# launch flags and /usr/bin/t3 out of the box).
+# Shared user config lives at ~/.t3/userdata/{settings,keybindings}.json on both OSes.
+
+[bootstrap.packages]
+"brew-cask:t3-code" = { version = "latest", os = ["macos"] }
+"pacman:t3code-bin" = { version = "latest", os = ["linux"] }
